@@ -243,4 +243,33 @@ if [ -d "${KEPT}/aws-cdk-dropbox" ]; then
 fi
 grep -q 'us-east-1_KEPT' "${KEPT}/dropbox-893/backend/bin/config.ts" || fail "legacy dropbox config did not receive the pool id"
 
+CAL="${TMP}/kept-calendar"
+mkdir -p "${CAL}/aws-cdk-cognito-s3-base/base/bin" "${CAL}/aws-cdk-cognito-s3-base/.git"
+mkdir -p "${CAL}/calendar-893/backend/bin" "${CAL}/calendar-893/.git"
+cat > "${CAL}/aws-cdk-cognito-s3-base/base/bin/config.ts" <<'EOF'
+export const config = {
+  id: "kept-calendar",
+  awsRegion: "us-east-1",
+  fromEmail: "noreply@yourdomain.com",
+};
+EOF
+cat > "${CAL}/aws-cdk-cognito-s3-base/base_outputs.json" <<'EOF'
+{
+  "aws_region": "us-east-1",
+  "auth": { "user_pool_id": "us-east-1_CAL" },
+  "storage": { "public_bucket": "kept-calendar-public", "private_bucket": "kept-calendar-private" }
+}
+EOF
+cat > "${CAL}/calendar-893/backend/bin/config.example.ts" <<'EOF'
+export const config = {
+  awsRegion: "us-east-1",
+  userPoolId: "us-east-1_XXXXXXXXX",
+};
+EOF
+printf 'kept-calendar\n2\nn\n5\n' | run_site >/dev/null
+if [ -d "${CAL}/aws-cdk-calendar" ]; then
+  fail "legacy calendar was cloned again under the new name"
+fi
+grep -q 'us-east-1_CAL' "${CAL}/calendar-893/backend/bin/config.ts" || fail "legacy calendar config did not receive the pool id"
+
 echo "new-site.sh prompt checks passed"

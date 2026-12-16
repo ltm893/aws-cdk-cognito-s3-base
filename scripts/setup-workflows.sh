@@ -245,7 +245,11 @@ if [ ! -d "${PARENT}/${DROPBOX_DIR}" ] && [ -d "${PARENT}/dropbox-893" ]; then
   DROPBOX_DIR="dropbox-893"
 fi
 write_workflow "$DROPBOX_DIR" backend
-write_workflow "calendar-893" backend
+CALENDAR_DIR="aws-cdk-calendar"
+if [ ! -d "${PARENT}/${CALENDAR_DIR}" ] && [ -d "${PARENT}/calendar-893" ]; then
+  CALENDAR_DIR="calendar-893"
+fi
+write_workflow "$CALENDAR_DIR" backend
 write_workflow "mileage-expense-tracker-893" mileage
 write_workflow "music-player-893" music
 echo "  Done. Commit and push dev in each repo that received a workflow."

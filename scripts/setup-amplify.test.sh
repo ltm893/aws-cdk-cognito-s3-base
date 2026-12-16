@@ -55,7 +55,7 @@ EOF
 chmod +x "${FAKE_BIN}/aws"
 
 mkdir -p "${TMP}/site/aws-cdk-cognito-s3-base/base/bin" \
-  "${TMP}/site/aws-cdk-dropbox" "${TMP}/site/calendar-893" \
+  "${TMP}/site/aws-cdk-dropbox" "${TMP}/site/aws-cdk-calendar" \
   "${TMP}/site/pdf-search-893" "${TMP}/site/video-convert-893"
 cat > "${TMP}/site/aws-cdk-cognito-s3-base/base/bin/config.ts" <<'EOF'
 export const config = {
@@ -71,7 +71,7 @@ cat > "${TMP}/site/aws-cdk-dropbox/dropbox_outputs.json" <<'EOF'
   "api": { "base_url": "https://dropbox.example.com/prod/" }
 }
 EOF
-cat > "${TMP}/site/calendar-893/calendar_outputs.json" <<'EOF'
+cat > "${TMP}/site/aws-cdk-calendar/calendar_outputs.json" <<'EOF'
 { "api": { "base_url": "https://calendar.example.com/prod/" } }
 EOF
 cat > "${TMP}/site/pdf-search-893/pdf_search_outputs.json" <<'EOF'

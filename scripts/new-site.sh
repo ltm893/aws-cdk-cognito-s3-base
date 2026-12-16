@@ -249,7 +249,7 @@ write_addon() {
     return
   fi
   echo "  userPoolId was copied from base_outputs.json."
-  if [ "$repo" = "calendar-893" ]; then
+  if [ "$repo" = "aws-cdk-calendar" ] || [ "$repo" = "calendar-893" ]; then
     echo "  The table defaults to ${ID}-calendar and createTable defaults to true."
     echo "  After this deploy succeeds, set createTable to false."
   fi
@@ -306,14 +306,14 @@ echo "  Add-ons. Each choice clones that repo into ${DEST} and writes its config
 while true; do
   echo ""
   echo "  1) aws-cdk-dropbox"
-  echo "  2) calendar-893"
+  echo "  2) aws-cdk-calendar"
   echo "  3) pdf-search-893"
   echo "  4) video-convert-893  (needs aws-cdk-dropbox)"
   echo "  5) done"
   read -r -p "  Choose an add-on: " CHOICE || exit 1
   case "$CHOICE" in
     1) write_addon "aws-cdk-dropbox" "dropbox-893" ;;
-    2) write_addon "calendar-893" ;;
+    2) write_addon "aws-cdk-calendar" "calendar-893" ;;
     3) write_addon "pdf-search-893" ;;
     4)
       if [ ! -d "${DEST}/aws-cdk-dropbox/.git" ] && [ ! -d "${DEST}/dropbox-893/.git" ]; then
