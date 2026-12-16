@@ -17,13 +17,13 @@ Each repo is separate. They share an AWS account through config files and output
 | [aws-cdk-video-convert](https://github.com/ltm893/aws-cdk-video-convert) | CDK add-on | DVD ingest, clip, and combine. Needs the Dropbox add-on. Users open the MP4 from the Dropbox file list |
 | [mileage-expense-tracker](https://github.com/ltm893/mileage-expense-tracker) | iOS + CDK | Mileage and expenses. Can share this user pool |
 | [amplify-web-app](https://github.com/ltm893/amplify-web-app) | Amplify frontend | Generic website template |
-| [ios-music-player](https://github.com/ltm893/music-player-893) | iOS | Plays files from the Dropbox API |
+| [ios-music-player](https://github.com/ltm893/ios-music-player) | iOS | Plays files from the Dropbox API |
 
 ### Handoff
 
 Each backend `deploy.sh` writes an outputs JSON with the pool id, client id, and API URL. Websites and iOS apps are pointed at those values.
 
-`amplify-web-app` turns Amplify branch environment variables into `frontend/dliv_outputs.json` when that branch builds. `music-player-893` reads a local `dliv_outputs.json`. Mileage reads `met_outputs.json`.
+`amplify-web-app` turns Amplify branch environment variables into `frontend/dliv_outputs.json` when that branch builds. `ios-music-player` reads a local `dliv_outputs.json`. Mileage reads `met_outputs.json`.
 
 ### Branches
 
@@ -61,7 +61,7 @@ All resource names are prefixed with your `id` — deploy multiple instances on 
 
 3. Point a website or iOS app at those outputs
         amplify-web-app → Amplify env vars
-        music-player / MilesExpenses → dliv_outputs.json / met_outputs.json
+        ios-music-player / MilesExpenses → dliv_outputs.json / met_outputs.json
 ```
 
 ## Prerequisites
