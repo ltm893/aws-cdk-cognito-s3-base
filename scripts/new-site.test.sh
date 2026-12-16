@@ -176,7 +176,7 @@ exit 0
 EOF
 chmod +x "${FAKE_BIN}/aws"
 printf 'abc-site\n3\ny\n5\n' | run_site >/dev/null 2>&1
-PDF_CONFIG="${TMP}/abc-site/pdf-search-893/backend/bin/config.ts"
+PDF_CONFIG="${TMP}/abc-site/aws-cdk-pdf-search/backend/bin/config.ts"
 grep -q 'docsBucket: "abc-site-pdf-docs"' "$PDF_CONFIG" || fail "pdf config did not use the archive bucket"
 if grep -q 'docsBucket: "abc-site-private"' "$PDF_CONFIG"; then
   fail "pdf config used the Dropbox private bucket"
