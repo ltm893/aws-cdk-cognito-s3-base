@@ -1,7 +1,7 @@
 #!/bin/bash
 # scripts/setup-workflows.sh
 # Write .github/workflows/test.yml for family repos that do not have one.
-# Leaves web-app-893, aws-cdk-pdf-search, dliv-web, and aws-cdk-video-convert alone.
+# Leaves amplify-web-app, aws-cdk-pdf-search, dliv-web, and aws-cdk-video-convert alone.
 # Does not commit or push.
 #
 # Usage:

@@ -13,11 +13,11 @@ fail() {
   exit 1
 }
 
-for repo in aws-cdk-cognito-s3-base aws-cdk-dropbox aws-cdk-calendar mileage-expense-tracker-893 music-player-893 web-app-893; do
+for repo in aws-cdk-cognito-s3-base aws-cdk-dropbox aws-cdk-calendar mileage-expense-tracker-893 music-player-893 amplify-web-app; do
   mkdir -p "${TMP}/${repo}"
 done
-mkdir -p "${TMP}/web-app-893/.github/workflows"
-printf 'name: keep\n' > "${TMP}/web-app-893/.github/workflows/test.yml"
+mkdir -p "${TMP}/amplify-web-app/.github/workflows"
+printf 'name: keep\n' > "${TMP}/amplify-web-app/.github/workflows/test.yml"
 
 WORKFLOW_PARENT="$TMP" "$SCRIPT" >"${TMP}/out.txt"
 
@@ -31,7 +31,7 @@ grep -q 'scripts/readme-product.test.sh' "${TMP}/aws-cdk-cognito-s3-base/.github
 grep -q 'run_tests.sh' "${TMP}/music-player-893/.github/workflows/test.yml" || fail "music workflow does not run run_tests.sh"
 grep -q 'MileageTracker893Tests' "${TMP}/mileage-expense-tracker-893/.github/workflows/test.yml" || fail "mileage workflow does not name its unit tests"
 [ -f "${TMP}/mileage-expense-tracker-893/ios/MileageTracker893/MileageTracker893.xcodeproj/xcshareddata/xcschemes/MileageTracker893.xcscheme" ] || fail "mileage scheme was not written"
-grep -q 'name: keep' "${TMP}/web-app-893/.github/workflows/test.yml" || fail "existing web-app workflow was replaced"
+grep -q 'name: keep' "${TMP}/amplify-web-app/.github/workflows/test.yml" || fail "existing web-app workflow was replaced"
 
 WORKFLOW_PARENT="$TMP" "$SCRIPT" >"${TMP}/again.txt"
 grep -q 'Workflow already present: aws-cdk-dropbox' "${TMP}/again.txt" || fail "second run rewrote dropbox"

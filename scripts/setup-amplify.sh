@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 CONFIG_FILE="${SITE_CONFIG_FILE:-${REPO_ROOT}/base/bin/config.ts}"
 SITE_DIR="${SITE_PARENT:-$(cd "${REPO_ROOT}/.." && pwd)}"
-DEFAULT_REPO="https://github.com/ltm893/web-app-893"
+DEFAULT_REPO="https://github.com/ltm893/amplify-web-app"
 
 config_field() {
   grep -E "^[[:space:]]+$2:" "$1" | head -1 | sed 's/.*"\([^"]*\)".*/\1/'
@@ -100,7 +100,7 @@ read -r -p "  GitHub repo [${DEFAULT_REPO}]: " GH_REPO || exit 1
 GH_REPO="${GH_REPO:-$DEFAULT_REPO}"
 case "$GH_REPO" in
   *dliv-web*)
-    echo "  Use web-app-893. dliv-web is the live site and is not the template."
+    echo "  Use amplify-web-app. dliv-web is the live site and is not the template."
     exit 1
     ;;
 esac
