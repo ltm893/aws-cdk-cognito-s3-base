@@ -40,14 +40,20 @@ case "$ID" in
     ;;
 esac
 
-DROPBOX_OUT="${SITE_DIR}/dropbox-893/dropbox_outputs.json"
+if [ -f "${SITE_DIR}/aws-cdk-dropbox/dropbox_outputs.json" ]; then
+  DROPBOX_OUT="${SITE_DIR}/aws-cdk-dropbox/dropbox_outputs.json"
+elif [ -f "${SITE_DIR}/dropbox-893/dropbox_outputs.json" ]; then
+  DROPBOX_OUT="${SITE_DIR}/dropbox-893/dropbox_outputs.json"
+else
+  DROPBOX_OUT="${SITE_DIR}/aws-cdk-dropbox/dropbox_outputs.json"
+fi
 CAL_OUT="${SITE_DIR}/calendar-893/calendar_outputs.json"
 PDF_OUT="${SITE_DIR}/pdf-search-893/pdf_search_outputs.json"
 VIDEO_OUT="${SITE_DIR}/video-convert-893/video_convert_outputs.json"
 
 if [ ! -f "$DROPBOX_OUT" ]; then
   echo "  Dropbox outputs are missing: $DROPBOX_OUT"
-  echo "  Deploy dropbox-893 first. The website client id comes from that file."
+  echo "  Deploy aws-cdk-dropbox first. The website client id comes from that file."
   exit 1
 fi
 

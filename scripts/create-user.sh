@@ -47,10 +47,16 @@ case "$ID" in
     ;;
 esac
 
-DROPBOX_OUT="${SITE_DIR}/dropbox-893/dropbox_outputs.json"
+if [ -f "${SITE_DIR}/aws-cdk-dropbox/dropbox_outputs.json" ]; then
+  DROPBOX_OUT="${SITE_DIR}/aws-cdk-dropbox/dropbox_outputs.json"
+elif [ -f "${SITE_DIR}/dropbox-893/dropbox_outputs.json" ]; then
+  DROPBOX_OUT="${SITE_DIR}/dropbox-893/dropbox_outputs.json"
+else
+  DROPBOX_OUT="${SITE_DIR}/aws-cdk-dropbox/dropbox_outputs.json"
+fi
 if [ ! -f "$DROPBOX_OUT" ]; then
   echo "  Dropbox outputs are missing: $DROPBOX_OUT"
-  echo "  Deploy dropbox-893 first. The website signs in with that pool."
+  echo "  Deploy aws-cdk-dropbox first. The website signs in with that pool."
   exit 1
 fi
 POOL_ID="$(python3 -c 'import json,sys; print((json.load(open(sys.argv[1])).get("auth") or {}).get("user_pool_id") or "")' "$DROPBOX_OUT")"

@@ -55,7 +55,7 @@ EOF
 chmod +x "${FAKE_BIN}/aws"
 
 mkdir -p "${TMP}/site/aws-cdk-cognito-s3-base/base/bin" \
-  "${TMP}/site/dropbox-893" "${TMP}/site/calendar-893" \
+  "${TMP}/site/aws-cdk-dropbox" "${TMP}/site/calendar-893" \
   "${TMP}/site/pdf-search-893" "${TMP}/site/video-convert-893"
 cat > "${TMP}/site/aws-cdk-cognito-s3-base/base/bin/config.ts" <<'EOF'
 export const config = {
@@ -64,7 +64,7 @@ export const config = {
   userPoolName: "abc-site-app-users",
 };
 EOF
-cat > "${TMP}/site/dropbox-893/dropbox_outputs.json" <<'EOF'
+cat > "${TMP}/site/aws-cdk-dropbox/dropbox_outputs.json" <<'EOF'
 {
   "aws_region": "us-east-1",
   "auth": { "user_pool_id": "us-east-1_POOL", "user_pool_client_id": "dropbox-client-id" },
@@ -101,14 +101,14 @@ if [ -s "$AWS_LOG" ]; then
 fi
 
 : > "$AWS_LOG"
-rm -f "${TMP}/site/dropbox-893/dropbox_outputs.json"
+rm -f "${TMP}/site/aws-cdk-dropbox/dropbox_outputs.json"
 if printf '\n' | run_setup >/dev/null 2>&1; then
   fail "setup ran without Dropbox outputs"
 fi
 if grep -q create-app "$AWS_LOG"; then
   fail "missing Dropbox outputs created an app"
 fi
-cat > "${TMP}/site/dropbox-893/dropbox_outputs.json" <<'EOF'
+cat > "${TMP}/site/aws-cdk-dropbox/dropbox_outputs.json" <<'EOF'
 {
   "aws_region": "us-east-1",
   "auth": { "user_pool_id": "us-east-1_POOL", "user_pool_client_id": "dropbox-client-id" },

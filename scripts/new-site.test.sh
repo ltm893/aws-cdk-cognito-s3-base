@@ -108,25 +108,25 @@ cat > "${BASE}/base_outputs.json" <<'EOF'
   }
 }
 EOF
-mkdir -p "${TMP}/abc-site/dropbox-893/backend/scripts"
-cat > "${TMP}/abc-site/dropbox-893/backend/scripts/deploy.sh" <<'EOF'
+mkdir -p "${TMP}/abc-site/aws-cdk-dropbox/backend/scripts"
+cat > "${TMP}/abc-site/aws-cdk-dropbox/backend/scripts/deploy.sh" <<'EOF'
 #!/bin/bash
 echo deployed-dropbox > "$(dirname "$0")/deployed-dropbox"
 exit 0
 EOF
-chmod +x "${TMP}/abc-site/dropbox-893/backend/scripts/deploy.sh"
-rm -rf "${TMP}/abc-site/dropbox-893/.git"
+chmod +x "${TMP}/abc-site/aws-cdk-dropbox/backend/scripts/deploy.sh"
+rm -rf "${TMP}/abc-site/aws-cdk-dropbox/.git"
 
 printf 'abc-site\n1\ny\n5\n' | run_site >/dev/null
-CONFIG="${TMP}/abc-site/dropbox-893/backend/bin/config.ts"
+CONFIG="${TMP}/abc-site/aws-cdk-dropbox/backend/bin/config.ts"
 grep -q 'us-east-1_TESTPOOL' "$CONFIG" || fail "add-on config did not receive the pool id"
-if [ ! -f "${TMP}/abc-site/dropbox-893/backend/scripts/deployed-dropbox" ]; then
+if [ ! -f "${TMP}/abc-site/aws-cdk-dropbox/backend/scripts/deployed-dropbox" ]; then
   fail "answering y did not run the dropbox deploy"
 fi
 
-rm -f "${TMP}/abc-site/dropbox-893/backend/scripts/deployed-dropbox"
+rm -f "${TMP}/abc-site/aws-cdk-dropbox/backend/scripts/deployed-dropbox"
 printf 'abc-site\n1\nn\nn\n5\n' | run_site >/dev/null
-if [ -e "${TMP}/abc-site/dropbox-893/backend/scripts/deployed-dropbox" ]; then
+if [ -e "${TMP}/abc-site/aws-cdk-dropbox/backend/scripts/deployed-dropbox" ]; then
   fail "answering n ran the dropbox deploy"
 fi
 
@@ -160,7 +160,7 @@ exit 1
 EOF
 chmod +x "${FAKE_BIN}/aws"
 printf 'abc-site\n1\nn\ny\n5\n' | run_site >/dev/null
-if [ -e "${TMP}/abc-site/dropbox-893/backend/scripts/deployed-dropbox" ]; then
+if [ -e "${TMP}/abc-site/aws-cdk-dropbox/backend/scripts/deployed-dropbox" ]; then
   fail "deploy ran without AWS keys"
 fi
 
@@ -208,5 +208,39 @@ printf 'old-site\nn\n5\n' | run_site >/dev/null
 if [ -d "${TMP}/old-site/aws-cdk-cognito-s3-base" ]; then
   fail "legacy base was cloned again under the new name"
 fi
+
+KEPT="${TMP}/kept-site"
+mkdir -p "${KEPT}/aws-cdk-cognito-s3-base/base/bin" "${KEPT}/aws-cdk-cognito-s3-base/.git"
+mkdir -p "${KEPT}/dropbox-893/backend/bin" "${KEPT}/dropbox-893/.git"
+cat > "${KEPT}/aws-cdk-cognito-s3-base/base/bin/config.ts" <<'EOF'
+export const config = {
+  id: "kept-site",
+  awsRegion: "us-east-1",
+  fromEmail: "noreply@yourdomain.com",
+};
+EOF
+cat > "${KEPT}/aws-cdk-cognito-s3-base/base_outputs.json" <<'EOF'
+{
+  "aws_region": "us-east-1",
+  "auth": { "user_pool_id": "us-east-1_KEPT" },
+  "storage": {
+    "public_bucket": "kept-site-public",
+    "private_bucket": "kept-site-private"
+  }
+}
+EOF
+cat > "${KEPT}/dropbox-893/backend/bin/config.example.ts" <<'EOF'
+export const config = {
+  awsRegion: "us-east-1",
+  userPoolId: "us-east-1_XXXXXXXXX",
+  privateBucket: "your-id-here-private",
+  publicBucket: "your-id-here-public",
+};
+EOF
+printf 'kept-site\n1\nn\n5\n' | run_site >/dev/null
+if [ -d "${KEPT}/aws-cdk-dropbox" ]; then
+  fail "legacy dropbox was cloned again under the new name"
+fi
+grep -q 'us-east-1_KEPT' "${KEPT}/dropbox-893/backend/bin/config.ts" || fail "legacy dropbox config did not receive the pool id"
 
 echo "new-site.sh prompt checks passed"

@@ -37,14 +37,14 @@ exit 0
 EOF
 chmod +x "${FAKE_BIN}/aws"
 
-mkdir -p "${TMP}/site/aws-cdk-cognito-s3-base/base/bin" "${TMP}/site/dropbox-893"
+mkdir -p "${TMP}/site/aws-cdk-cognito-s3-base/base/bin" "${TMP}/site/aws-cdk-dropbox"
 cat > "${TMP}/site/aws-cdk-cognito-s3-base/base/bin/config.ts" <<'EOF'
 export const config = {
   id: "abc-site",
   awsRegion: "us-east-1",
 };
 EOF
-cat > "${TMP}/site/dropbox-893/dropbox_outputs.json" <<'EOF'
+cat > "${TMP}/site/aws-cdk-dropbox/dropbox_outputs.json" <<'EOF'
 { "auth": { "user_pool_id": "us-east-1_POOL" } }
 EOF
 
