@@ -1,6 +1,6 @@
 #!/bin/bash
 # scripts/new-site.sh
-# Ask for a site id, clone cognito-s3-stack-893 into ~/Dev/projects/<id>/,
+# Ask for a site id, clone aws-cdk-cognito-s3-base into ~/Dev/projects/<id>/,
 # and write its config.ts. Offer to deploy that base stack, then each add-on
 # after its config.ts is written. Does not clone dliv-web.
 #
@@ -11,6 +11,8 @@ set -euo pipefail
 
 PARENT="${NEW_SITE_PARENT:-$HOME/Dev/projects}"
 GITHUB="https://github.com/ltm893"
+BASE_NAME="aws-cdk-cognito-s3-base"
+LEGACY_BASE_NAME="cognito-s3-stack-893"
 
 echo ""
 echo "╔══════════════════════════════════════════════╗"
@@ -19,10 +21,10 @@ echo "╚═══════════════════════�
 echo ""
 echo "  The id is the name of this site."
 echo "  It becomes the folder ~/Dev/projects/<id>/"
-echo "  and the id in cognito-s3-stack-893/base/bin/config.ts."
+echo "  and the id in ${BASE_NAME}/base/bin/config.ts."
 echo "  The user pool is <id>-app-users."
 echo "  The buckets are <id>-public and <id>-private."
-echo "  The git directory inside that folder stays cognito-s3-stack-893."
+echo "  The git directory inside that folder stays ${BASE_NAME}."
 echo "  Deploying needs an AWS administrator account with keys installed (aws configure)."
 echo ""
 
@@ -43,7 +45,13 @@ while true; do
 done
 
 DEST="${PARENT}/${ID}"
-BASE_REPO="${DEST}/cognito-s3-stack-893"
+if [ -d "${DEST}/${BASE_NAME}/.git" ]; then
+  BASE_REPO="${DEST}/${BASE_NAME}"
+elif [ -d "${DEST}/${LEGACY_BASE_NAME}/.git" ]; then
+  BASE_REPO="${DEST}/${LEGACY_BASE_NAME}"
+else
+  BASE_REPO="${DEST}/${BASE_NAME}"
+fi
 BASE_CONFIG="${BASE_REPO}/base/bin/config.ts"
 BASE_OUTPUTS="${BASE_REPO}/base_outputs.json"
 
@@ -268,7 +276,7 @@ if [ ! -d "${BASE_REPO}/.git" ]; then
     exit 0
   fi
   mkdir -p "$DEST"
-  clone_repo "cognito-s3-stack-893"
+  clone_repo "$BASE_NAME"
   cp "${BASE_REPO}/base/bin/config.example.ts" "$BASE_CONFIG"
   fill_base_config
   echo ""
@@ -314,7 +322,7 @@ while true; do
     5)
       echo ""
       echo "  Site folder: ${DEST}"
-      echo "  After the backends are deployed, run ./scripts/setup-amplify.sh in ${DEST}/cognito-s3-stack-893."
+      echo "  After the backends are deployed, run ./scripts/setup-amplify.sh in ${BASE_REPO}."
       echo "  Done."
       exit 0
       ;;

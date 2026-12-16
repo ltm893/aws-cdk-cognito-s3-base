@@ -30,3 +30,4 @@ bash scripts/site-aws.test.sh
 bash scripts/setup-amplify.test.sh
 bash scripts/create-user.test.sh
 bash scripts/reset-email.test.sh
+bash scripts/readme-product.test.sh

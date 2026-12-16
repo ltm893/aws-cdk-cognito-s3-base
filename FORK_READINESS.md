@@ -6,7 +6,7 @@ A second domain is not ready to fork yet. The deploy shape is. Each backend take
 
 ## Already in place
 
-- Fork `cognito-s3-stack-893`, then `dropbox-893` and `calendar-893`. Point a new Amplify app at a fork of `web-app-893`.
+- Fork `aws-cdk-cognito-s3-base`, then `dropbox-893` and `calendar-893`. Point a new Amplify app at a fork of `web-app-893`.
 - `pdf-search-893` and `video-convert-893` stay off when their API URL env vars are blank.
 - Do not fork `dliv-web` for the new domain. Its build clones `https://github.com/ltm893/web-app-893.git` and adds the sale page and the Ancestry label.
 - Nav title, tagline, footer, extra links, and the PDF search label already come from `site` in `dliv_outputs.json`.
@@ -48,7 +48,7 @@ Use a new `id` that is not `dliv`, `apps-893`, or `met893`. One AWS account is f
 1. From this repo run `./scripts/new-site.sh`. The id is the folder `~/Dev/projects/<id>/` and the base `config.ts` id. Answer yes to deploy the base stack. Invite email will not send until SES accepts the from-email.
 2. Choose Dropbox, then yes to deploy it. The script copies the pool id and bucket names from `base_outputs.json`.
 3. Choose calendar, then yes to deploy it. The table defaults to `{id}-calendar` and `createTable` defaults to `true`. After that deploy succeeds, set `createTable: false`. PDF search is optional. Choosing it sets `docsBucket` to `{id}-pdf-docs` and creates that bucket when it is missing. Archive boxes load there. Dropbox lists `{id}-private`. Video convert needs Dropbox already in the site folder. The script refuses it until then, because the finished MP4 opens from the Dropbox file list.
-4. From that site's `cognito-s3-stack-893` run `./scripts/setup-amplify.sh`. It creates the Amplify app with the AWS CLI and sets the branch variables from the outputs files. The client id is the Dropbox client. A GitHub token connects `web-app-893` and starts the build. Without a token, the script prints the console steps. Do not connect `dliv-web`.
+4. From that site's `aws-cdk-cognito-s3-base` run `./scripts/setup-amplify.sh`. It creates the Amplify app with the AWS CLI and sets the branch variables from the outputs files. The client id is the Dropbox client. A GitHub token connects `web-app-893` and starts the build. Without a token, the script prints the console steps. Do not connect `dliv-web`.
 5. Open the Amplify URL. Sign in, open a slideshow, open Dropbox, and open Calendar. Add the custom domain in the Amplify console only after that URL works.
 
 Skip `dliv-web`, `music-player-893`, and `mileage-expense-tracker-893` for this trial.

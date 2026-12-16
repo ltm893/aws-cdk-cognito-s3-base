@@ -9,7 +9,7 @@ CONFIG_FILE="${SCRIPT_DIR}/../bin/config.ts"
 
 echo ""
 echo "╔══════════════════════════════════════════╗"
-echo "║   cognito-s3-stack-893 — Base Deploy     ║"
+echo "║   aws-cdk-cognito-s3-base — Base Deploy  ║"
 echo "╚══════════════════════════════════════════╝"
 echo ""
 

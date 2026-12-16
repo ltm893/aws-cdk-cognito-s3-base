@@ -32,7 +32,15 @@ mkdir -p "$FAKE_BIN"
 cat > "${FAKE_BIN}/git" <<'EOF'
 #!/bin/bash
 target="${@: -1}"
-mkdir -p "${target}/backend/bin" "${target}/.git"
+mkdir -p "${target}/backend/bin" "${target}/base/bin" "${target}/.git"
+cat > "${target}/base/bin/config.example.ts" <<'BASE'
+export const config = {
+  id: "your-id-here",
+  awsRegion: "us-east-1",
+  userPoolName: "your-id-here-app-users",
+  fromEmail: "noreply@yourdomain.com",
+};
+BASE
 cat > "${target}/backend/bin/config.example.ts" <<'EXAMPLE'
 export const config = {
   awsRegion: "us-east-1",
@@ -58,7 +66,7 @@ if [ -e "${TMP}/abc-site" ]; then
 fi
 
 # An existing base with no outputs asks to deploy. No skips it.
-BASE="${TMP}/abc-site/cognito-s3-stack-893"
+BASE="${TMP}/abc-site/aws-cdk-cognito-s3-base"
 mkdir -p "${BASE}/base/bin" "${BASE}/base/scripts" "${BASE}/.git"
 cat > "${BASE}/base/bin/config.ts" <<'EOF'
 export const config = {
@@ -177,6 +185,28 @@ grep -q 'create-bucket --bucket abc-site-pdf-docs' "$AWS_LOG" || fail "archive b
 grep -q 'put-public-access-block --bucket abc-site-pdf-docs' "$AWS_LOG" || fail "archive bucket was left public"
 if grep -q 'create-bucket --bucket abc-site-private' "$AWS_LOG"; then
   fail "Dropbox private bucket was created as the archive bucket"
+fi
+
+printf 'fresh-site\n\ny\nn\n5\n' | run_site >/dev/null
+FRESH="${TMP}/fresh-site/aws-cdk-cognito-s3-base"
+[ -d "${FRESH}/.git" ] || fail "new site did not clone aws-cdk-cognito-s3-base"
+grep -q 'id: "fresh-site"' "${FRESH}/base/bin/config.ts" || fail "new site config did not set the id"
+if [ -d "${TMP}/fresh-site/cognito-s3-stack-893" ]; then
+  fail "new site cloned the old base directory"
+fi
+
+OLD="${TMP}/old-site/cognito-s3-stack-893"
+mkdir -p "${OLD}/base/bin" "${OLD}/.git"
+cat > "${OLD}/base/bin/config.ts" <<'EOF'
+export const config = {
+  id: "old-site",
+  awsRegion: "us-east-1",
+  fromEmail: "noreply@yourdomain.com",
+};
+EOF
+printf 'old-site\nn\n5\n' | run_site >/dev/null
+if [ -d "${TMP}/old-site/aws-cdk-cognito-s3-base" ]; then
+  fail "legacy base was cloned again under the new name"
 fi
 
 echo "new-site.sh prompt checks passed"

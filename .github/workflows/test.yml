@@ -13,3 +13,4 @@ jobs:
       - run: bash scripts/setup-amplify.test.sh
       - run: bash scripts/create-user.test.sh
       - run: bash scripts/reset-email.test.sh
+      - run: bash scripts/readme-product.test.sh

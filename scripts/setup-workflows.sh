@@ -55,6 +55,7 @@ jobs:
       - run: bash scripts/setup-amplify.test.sh
       - run: bash scripts/create-user.test.sh
       - run: bash scripts/reset-email.test.sh
+      - run: bash scripts/readme-product.test.sh
 EOF
 }
 
@@ -234,7 +235,11 @@ write_workflow() {
 }
 
 echo "  Parent: ${PARENT}"
-write_workflow "cognito-s3-stack-893" cognito
+BASE_DIR="aws-cdk-cognito-s3-base"
+if [ ! -d "${PARENT}/${BASE_DIR}" ] && [ -d "${PARENT}/cognito-s3-stack-893" ]; then
+  BASE_DIR="cognito-s3-stack-893"
+fi
+write_workflow "$BASE_DIR" cognito
 write_workflow "dropbox-893" backend
 write_workflow "calendar-893" backend
 write_workflow "mileage-expense-tracker-893" mileage

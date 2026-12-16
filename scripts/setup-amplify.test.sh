@@ -54,10 +54,10 @@ exit 0
 EOF
 chmod +x "${FAKE_BIN}/aws"
 
-mkdir -p "${TMP}/site/cognito-s3-stack-893/base/bin" \
+mkdir -p "${TMP}/site/aws-cdk-cognito-s3-base/base/bin" \
   "${TMP}/site/dropbox-893" "${TMP}/site/calendar-893" \
   "${TMP}/site/pdf-search-893" "${TMP}/site/video-convert-893"
-cat > "${TMP}/site/cognito-s3-stack-893/base/bin/config.ts" <<'EOF'
+cat > "${TMP}/site/aws-cdk-cognito-s3-base/base/bin/config.ts" <<'EOF'
 export const config = {
   id: "abc-site",
   awsRegion: "us-east-1",
@@ -80,10 +80,10 @@ EOF
 cat > "${TMP}/site/video-convert-893/video_convert_outputs.json" <<'EOF'
 { "api": { "base_url": "https://video.example.com/prod/" } }
 EOF
-echo '{"auth":{"user_pool_client_id":"base-client-id"}}' > "${TMP}/site/cognito-s3-stack-893/base_outputs.json"
+echo '{"auth":{"user_pool_client_id":"base-client-id"}}' > "${TMP}/site/aws-cdk-cognito-s3-base/base_outputs.json"
 
 run_setup() {
-  SITE_CONFIG_FILE="${TMP}/site/cognito-s3-stack-893/base/bin/config.ts" \
+  SITE_CONFIG_FILE="${TMP}/site/aws-cdk-cognito-s3-base/base/bin/config.ts" \
   SITE_PARENT="${TMP}/site" \
   PATH="${FAKE_BIN}:$PATH" \
   "${ROOT}/scripts/setup-amplify.sh"
