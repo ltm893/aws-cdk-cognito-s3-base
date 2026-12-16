@@ -11,7 +11,7 @@ Each repo is separate. They share an AWS account through config files and output
 | Repo | Kind | Role |
 |------|------|------|
 | [aws-cdk-cognito-s3-base](https://github.com/ltm893/aws-cdk-cognito-s3-base) | Base | Cognito and S3. Deploy this first. |
-| [aws-cdk-dropbox](https://github.com/ltm893/dropbox-893) | CDK add-on | Private files and public slideshow albums |
+| [aws-cdk-dropbox](https://github.com/ltm893/aws-cdk-dropbox) | CDK add-on | Private files and public slideshow albums |
 | [aws-cdk-calendar](https://github.com/ltm893/calendar-893) | CDK add-on | Calendar API |
 | [aws-cdk-pdf-search](https://github.com/ltm893/pdf-search-893) | CDK add-on | Ancestry OCR search |
 | [aws-cdk-video-convert](https://github.com/ltm893/video-convert-893) | CDK add-on | DVD ingest, clip, and combine. Needs the Dropbox add-on. Users open the MP4 from the Dropbox file list |
@@ -53,7 +53,7 @@ All resource names are prefixed with your `id` — deploy multiple instances on 
 1. Fork + deploy aws-cdk-cognito-s3-base
         ↓ writes base_outputs.json
 
-2. Deploy add-ons (dropbox-893, calendar-893, and optionally pdf-search-893). video-convert-893 needs dropbox-893 first
+2. Deploy add-ons (aws-cdk-dropbox, calendar-893, and optionally pdf-search-893). video-convert-893 needs aws-cdk-dropbox first
         ↓ id comes from base/bin/config.ts when the add-on config omits it
         ↓ copy the user pool id and bucket names from base_outputs.json into that add-on's config.ts
         ↓ calendar table defaults to {id}-calendar and createTable defaults to true
@@ -120,11 +120,11 @@ The deploy script shows a summary of exactly what will be created before asking 
 ./scripts/new-site.sh
 ```
 
-The id you type is the folder `~/Dev/projects/<id>/` and the `id` in `base/bin/config.ts`. The user pool is `<id>-app-users`. The buckets are `<id>-public` and `<id>-private`. The script clones this repo’s `dev` branch into that folder. The git directory is `aws-cdk-cognito-s3-base`. An existing `cognito-s3-stack-893` checkout in that folder is reused. A deploy needs an AWS administrator account with keys installed (`aws configure`). The script stops that deploy when the keys are missing. Bootstrap that account and region once first. See [Bootstrap CDK](#bootstrap-cdk).
+The id you type is the folder `~/Dev/projects/<id>/` and the `id` in `base/bin/config.ts`. The user pool is `<id>-app-users`. The buckets are `<id>-public` and `<id>-private`. The script clones this repo’s `dev` branch into that folder. The git directory is `aws-cdk-cognito-s3-base`. An existing `cognito-s3-stack-893` checkout in that folder is reused. Dropbox is cloned as `aws-cdk-dropbox`. An existing `dropbox-893` checkout is reused. A deploy needs an AWS administrator account with keys installed (`aws configure`). The script stops that deploy when the keys are missing. Bootstrap that account and region once first. See [Bootstrap CDK](#bootstrap-cdk).
 
 It asks whether to deploy the base stack. `base/scripts/deploy.sh` asks again and lists the resources before it creates them.
 
-The menu then clones one add-on at a time: Dropbox, calendar, PDF search, or video convert. After that `config.ts` is written, it asks whether to deploy that stack. The pool id and bucket names are copied from `base_outputs.json`. Until that file exists, the add-on deploy is skipped. Video convert is refused until `dropbox-893` is in that folder. Finished MP4s open from the Dropbox file list. Its deploy also stops unless local Docker is running, because the Fargate image is built on this machine. PDF search does not need Dropbox. Choosing it sets `docsBucket` to `{id}-pdf-docs` and creates that bucket when it is missing. Archive boxes load there. Dropbox lists `{id}-private`. Choose **5** when you are done. Run the script again with the same id to add another add-on. `dliv-web` is not cloned.
+The menu then clones one add-on at a time: Dropbox, calendar, PDF search, or video convert. After that `config.ts` is written, it asks whether to deploy that stack. The pool id and bucket names are copied from `base_outputs.json`. Until that file exists, the add-on deploy is skipped. Video convert is refused until `aws-cdk-dropbox` is in that folder. Finished MP4s open from the Dropbox file list. Its deploy also stops unless local Docker is running, because the Fargate image is built on this machine. PDF search does not need Dropbox. Choosing it sets `docsBucket` to `{id}-pdf-docs` and creates that bucket when it is missing. Archive boxes load there. Dropbox lists `{id}-private`. Choose **5** when you are done. Run the script again with the same id to add another add-on. `dliv-web` is not cloned.
 
 `scripts/new-site.test.sh` answers those prompts against a temporary folder. It does not call AWS.
 
@@ -192,7 +192,7 @@ export const config = {
 
 Written to the repo root by `deploy.sh`. Gitignored — never committed. Dropbox, calendar, PDF search, and video convert copy the pool id and bucket names from this file into their own `config.ts`. Their `id` comes from `base/bin/config.ts` when they omit it. The mileage tracker reads this file through `BASE_OUTPUTS_PATH`.
 
-`auth.user_pool_client_id` here is `{id}-app-client`. The website does not use it. After `dropbox-893` deploys, the website takes `USER_POOL_CLIENT_ID` from `auth.user_pool_client_id` in `dropbox_outputs.json` (`{id}-dropbox-client`). The pool id in both files is the same pool.
+`auth.user_pool_client_id` here is `{id}-app-client`. The website does not use it. After `aws-cdk-dropbox` deploys, the website takes `USER_POOL_CLIENT_ID` from `auth.user_pool_client_id` in `dropbox_outputs.json` (`{id}-dropbox-client`). The pool id in both files is the same pool.
 
 ```json
 {

@@ -118,7 +118,7 @@ if region:
 if pool:
     text = text.replace('userPoolId: "us-east-1_XXXXXXXXX"', f'userPoolId: "{pool}"', 1)
 
-if repo == "dropbox-893":
+if repo in ("aws-cdk-dropbox", "dropbox-893"):
     text = text.replace(f'privateBucket: "{site_id}-private"', f'privateBucket: "{private_bucket}"', 1)
     text = text.replace(f'publicBucket: "{site_id}-public"', f'publicBucket: "{public_bucket}"', 1)
 elif repo == "pdf-search-893":
@@ -216,6 +216,10 @@ offer_deploy() {
 
 write_addon() {
   local repo="$1"
+  local legacy="${2:-}"
+  if [ -n "$legacy" ] && [ ! -d "${DEST}/${repo}/.git" ] && [ -d "${DEST}/${legacy}/.git" ]; then
+    repo="$legacy"
+  fi
   local config="${DEST}/${repo}/backend/bin/config.ts"
   local example="${DEST}/${repo}/backend/bin/config.example.ts"
   clone_repo "$repo"
@@ -301,19 +305,19 @@ echo ""
 echo "  Add-ons. Each choice clones that repo into ${DEST} and writes its config.ts."
 while true; do
   echo ""
-  echo "  1) dropbox-893"
+  echo "  1) aws-cdk-dropbox"
   echo "  2) calendar-893"
   echo "  3) pdf-search-893"
-  echo "  4) video-convert-893  (needs dropbox-893)"
+  echo "  4) video-convert-893  (needs aws-cdk-dropbox)"
   echo "  5) done"
   read -r -p "  Choose an add-on: " CHOICE || exit 1
   case "$CHOICE" in
-    1) write_addon "dropbox-893" ;;
+    1) write_addon "aws-cdk-dropbox" "dropbox-893" ;;
     2) write_addon "calendar-893" ;;
     3) write_addon "pdf-search-893" ;;
     4)
-      if [ ! -d "${DEST}/dropbox-893/.git" ]; then
-        echo "  video-convert-893 needs dropbox-893."
+      if [ ! -d "${DEST}/aws-cdk-dropbox/.git" ] && [ ! -d "${DEST}/dropbox-893/.git" ]; then
+        echo "  video-convert-893 needs aws-cdk-dropbox."
         echo "  Finished MP4s open from the Dropbox file list. Choose 1 first."
       else
         write_addon "video-convert-893"

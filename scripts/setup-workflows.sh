@@ -240,7 +240,11 @@ if [ ! -d "${PARENT}/${BASE_DIR}" ] && [ -d "${PARENT}/cognito-s3-stack-893" ]; 
   BASE_DIR="cognito-s3-stack-893"
 fi
 write_workflow "$BASE_DIR" cognito
-write_workflow "dropbox-893" backend
+DROPBOX_DIR="aws-cdk-dropbox"
+if [ ! -d "${PARENT}/${DROPBOX_DIR}" ] && [ -d "${PARENT}/dropbox-893" ]; then
+  DROPBOX_DIR="dropbox-893"
+fi
+write_workflow "$DROPBOX_DIR" backend
 write_workflow "calendar-893" backend
 write_workflow "mileage-expense-tracker-893" mileage
 write_workflow "music-player-893" music
