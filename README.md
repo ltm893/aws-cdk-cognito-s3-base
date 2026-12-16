@@ -15,7 +15,7 @@ Each repo is separate. They share an AWS account through config files and output
 | [aws-cdk-calendar](https://github.com/ltm893/aws-cdk-calendar) | CDK add-on | Calendar API |
 | [aws-cdk-pdf-search](https://github.com/ltm893/aws-cdk-pdf-search) | CDK add-on | Ancestry OCR search |
 | [aws-cdk-video-convert](https://github.com/ltm893/aws-cdk-video-convert) | CDK add-on | DVD ingest, clip, and combine. Needs the Dropbox add-on. Users open the MP4 from the Dropbox file list |
-| [mileage-expense-tracker](https://github.com/ltm893/mileage-expense-tracker-893) | iOS + CDK | Mileage and expenses. Can share this user pool |
+| [mileage-expense-tracker](https://github.com/ltm893/mileage-expense-tracker) | iOS + CDK | Mileage and expenses. Can share this user pool |
 | [amplify-web-app](https://github.com/ltm893/amplify-web-app) | Amplify frontend | Generic website template |
 | [ios-music-player](https://github.com/ltm893/music-player-893) | iOS | Plays files from the Dropbox API |
 
