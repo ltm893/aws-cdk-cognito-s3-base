@@ -12,7 +12,7 @@ Each repo is separate. They share an AWS account through config files and output
 |------|------|------|
 | [aws-cdk-cognito-s3-base](https://github.com/ltm893/aws-cdk-cognito-s3-base) | Base | Cognito and S3. Deploy this first. |
 | [aws-cdk-dropbox](https://github.com/ltm893/aws-cdk-dropbox) | CDK add-on | Private files and public slideshow albums |
-| [aws-cdk-calendar](https://github.com/ltm893/calendar-893) | CDK add-on | Calendar API |
+| [aws-cdk-calendar](https://github.com/ltm893/aws-cdk-calendar) | CDK add-on | Calendar API |
 | [aws-cdk-pdf-search](https://github.com/ltm893/pdf-search-893) | CDK add-on | Ancestry OCR search |
 | [aws-cdk-video-convert](https://github.com/ltm893/video-convert-893) | CDK add-on | DVD ingest, clip, and combine. Needs the Dropbox add-on. Users open the MP4 from the Dropbox file list |
 | [mileage-expense-tracker](https://github.com/ltm893/mileage-expense-tracker-893) | iOS + CDK | Mileage and expenses. Can share this user pool |
@@ -53,7 +53,7 @@ All resource names are prefixed with your `id` — deploy multiple instances on 
 1. Fork + deploy aws-cdk-cognito-s3-base
         ↓ writes base_outputs.json
 
-2. Deploy add-ons (aws-cdk-dropbox, calendar-893, and optionally pdf-search-893). video-convert-893 needs aws-cdk-dropbox first
+2. Deploy add-ons (aws-cdk-dropbox, aws-cdk-calendar, and optionally pdf-search-893). video-convert-893 needs aws-cdk-dropbox first
         ↓ id comes from base/bin/config.ts when the add-on config omits it
         ↓ copy the user pool id and bucket names from base_outputs.json into that add-on's config.ts
         ↓ calendar table defaults to {id}-calendar and createTable defaults to true
@@ -120,7 +120,7 @@ The deploy script shows a summary of exactly what will be created before asking 
 ./scripts/new-site.sh
 ```
 
-The id you type is the folder `~/Dev/projects/<id>/` and the `id` in `base/bin/config.ts`. The user pool is `<id>-app-users`. The buckets are `<id>-public` and `<id>-private`. The script clones this repo’s `dev` branch into that folder. The git directory is `aws-cdk-cognito-s3-base`. An existing `cognito-s3-stack-893` checkout in that folder is reused. Dropbox is cloned as `aws-cdk-dropbox`. An existing `dropbox-893` checkout is reused. A deploy needs an AWS administrator account with keys installed (`aws configure`). The script stops that deploy when the keys are missing. Bootstrap that account and region once first. See [Bootstrap CDK](#bootstrap-cdk).
+The id you type is the folder `~/Dev/projects/<id>/` and the `id` in `base/bin/config.ts`. The user pool is `<id>-app-users`. The buckets are `<id>-public` and `<id>-private`. The script clones this repo’s `dev` branch into that folder. The git directory is `aws-cdk-cognito-s3-base`. An existing `cognito-s3-stack-893` checkout in that folder is reused. Dropbox is cloned as `aws-cdk-dropbox`. An existing `dropbox-893` checkout is reused. Calendar is cloned as `aws-cdk-calendar`. An existing `calendar-893` checkout is reused. A deploy needs an AWS administrator account with keys installed (`aws configure`). The script stops that deploy when the keys are missing. Bootstrap that account and region once first. See [Bootstrap CDK](#bootstrap-cdk).
 
 It asks whether to deploy the base stack. `base/scripts/deploy.sh` asks again and lists the resources before it creates them.
 

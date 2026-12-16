@@ -6,7 +6,7 @@ A second domain is not ready to fork yet. The deploy shape is. Each backend take
 
 ## Already in place
 
-- Fork `aws-cdk-cognito-s3-base`, then `aws-cdk-dropbox` and `calendar-893`. Point a new Amplify app at a fork of `web-app-893`.
+- Fork `aws-cdk-cognito-s3-base`, then `aws-cdk-dropbox` and `aws-cdk-calendar`. Point a new Amplify app at a fork of `web-app-893`.
 - `pdf-search-893` and `video-convert-893` stay off when their API URL env vars are blank.
 - Do not fork `dliv-web` for the new domain. Its build clones `https://github.com/ltm893/web-app-893.git` and adds the sale page and the Ancestry label.
 - Nav title, tagline, footer, extra links, and the PDF search label already come from `site` in `dliv_outputs.json`.

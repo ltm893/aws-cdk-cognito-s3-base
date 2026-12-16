@@ -13,7 +13,7 @@ fail() {
   exit 1
 }
 
-for repo in aws-cdk-cognito-s3-base aws-cdk-dropbox calendar-893 mileage-expense-tracker-893 music-player-893 web-app-893; do
+for repo in aws-cdk-cognito-s3-base aws-cdk-dropbox aws-cdk-calendar mileage-expense-tracker-893 music-player-893 web-app-893; do
   mkdir -p "${TMP}/${repo}"
 done
 mkdir -p "${TMP}/web-app-893/.github/workflows"
@@ -21,7 +21,7 @@ printf 'name: keep\n' > "${TMP}/web-app-893/.github/workflows/test.yml"
 
 WORKFLOW_PARENT="$TMP" "$SCRIPT" >"${TMP}/out.txt"
 
-for repo in aws-cdk-cognito-s3-base aws-cdk-dropbox calendar-893 mileage-expense-tracker-893 music-player-893; do
+for repo in aws-cdk-cognito-s3-base aws-cdk-dropbox aws-cdk-calendar mileage-expense-tracker-893 music-player-893; do
   [ -f "${TMP}/${repo}/.github/workflows/test.yml" ] || fail "${repo} workflow was not written"
 done
 grep -q 'npm test' "${TMP}/aws-cdk-dropbox/.github/workflows/test.yml" || fail "dropbox workflow does not run npm test"
@@ -36,9 +36,10 @@ grep -q 'name: keep' "${TMP}/web-app-893/.github/workflows/test.yml" || fail "ex
 WORKFLOW_PARENT="$TMP" "$SCRIPT" >"${TMP}/again.txt"
 grep -q 'Workflow already present: aws-cdk-dropbox' "${TMP}/again.txt" || fail "second run rewrote dropbox"
 
-mkdir -p "${TMP}/legacy-parent/cognito-s3-stack-893" "${TMP}/legacy-parent/dropbox-893"
+mkdir -p "${TMP}/legacy-parent/cognito-s3-stack-893" "${TMP}/legacy-parent/dropbox-893" "${TMP}/legacy-parent/calendar-893"
 WORKFLOW_PARENT="${TMP}/legacy-parent" "$SCRIPT" >"${TMP}/legacy-out.txt"
 [ -f "${TMP}/legacy-parent/cognito-s3-stack-893/.github/workflows/test.yml" ] || fail "legacy base folder did not receive a workflow"
 [ -f "${TMP}/legacy-parent/dropbox-893/.github/workflows/test.yml" ] || fail "legacy dropbox folder did not receive a workflow"
+[ -f "${TMP}/legacy-parent/calendar-893/.github/workflows/test.yml" ] || fail "legacy calendar folder did not receive a workflow"
 
 echo "setup-workflows.sh checks passed"
