@@ -250,6 +250,10 @@ if [ ! -d "${PARENT}/${CALENDAR_DIR}" ] && [ -d "${PARENT}/calendar-893" ]; then
   CALENDAR_DIR="calendar-893"
 fi
 write_workflow "$CALENDAR_DIR" backend
-write_workflow "mileage-expense-tracker-893" mileage
+MILEAGE_DIR="mileage-expense-tracker"
+if [ ! -d "${PARENT}/${MILEAGE_DIR}" ] && [ -d "${PARENT}/mileage-expense-tracker-893" ]; then
+  MILEAGE_DIR="mileage-expense-tracker-893"
+fi
+write_workflow "$MILEAGE_DIR" mileage
 write_workflow "music-player-893" music
 echo "  Done. Commit and push dev in each repo that received a workflow."
