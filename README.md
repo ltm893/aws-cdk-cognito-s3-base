@@ -1,38 +1,37 @@
-# cognito-s3-stack-893
+# aws-cdk-cognito-s3-base
 
 A forkable AWS CDK base stack providing Cognito auth + S3 storage. Deploy it once, then deploy any number of standalone add-on apps that share the same auth and storage layer.
 
 ## Repo family
 
-This is the map for the `apps-893` folder. Each directory is its own git repo. The repos share an AWS account through config files and outputs JSON.
+Each repo is separate. They share an AWS account through config files and outputs JSON. Deploy this base first, then any add-on.
 
 ### Roles
 
 | Repo | Kind | Role |
 |------|------|------|
-| `cognito-s3-stack-893` | Base | Cognito and S3. Deploy this first. |
-| `dropbox-893` | CDK add-on | Private files and public slideshow albums |
-| `calendar-893` | CDK add-on | Calendar API |
-| `pdf-search-893` | CDK add-on | Ancestry OCR search |
-| `video-convert-893` | CDK add-on | DVD ingest, clip, and combine. Needs `dropbox-893`. Users open the MP4 from the Dropbox file list |
-| `mileage-expense-tracker-893` | iOS + CDK | Mileage and expenses. Can share this user pool |
-| `web-app-893` | Amplify frontend | Generic website template |
-| `dliv-web` | Amplify frontend | Live fork of `web-app-893`. `dev` is https://dev.dliv.com and `main` is https://dliv.com |
-| `music-player-893` | iOS | Plays files from the Dropbox API |
+| [aws-cdk-cognito-s3-base](https://github.com/ltm893/aws-cdk-cognito-s3-base) | Base | Cognito and S3. Deploy this first. |
+| [aws-cdk-dropbox](https://github.com/ltm893/dropbox-893) | CDK add-on | Private files and public slideshow albums |
+| [aws-cdk-calendar](https://github.com/ltm893/calendar-893) | CDK add-on | Calendar API |
+| [aws-cdk-pdf-search](https://github.com/ltm893/pdf-search-893) | CDK add-on | Ancestry OCR search |
+| [aws-cdk-video-convert](https://github.com/ltm893/video-convert-893) | CDK add-on | DVD ingest, clip, and combine. Needs the Dropbox add-on. Users open the MP4 from the Dropbox file list |
+| [mileage-expense-tracker](https://github.com/ltm893/mileage-expense-tracker-893) | iOS + CDK | Mileage and expenses. Can share this user pool |
+| [amplify-web-app](https://github.com/ltm893/web-app-893) | Amplify frontend | Generic website template |
+| [ios-music-player](https://github.com/ltm893/music-player-893) | iOS | Plays files from the Dropbox API |
 
 ### Handoff
 
 Each backend `deploy.sh` writes an outputs JSON with the pool id, client id, and API URL. Websites and iOS apps are pointed at those values.
 
-`web-app-893` and `dliv-web` turn Amplify branch environment variables into `frontend/dliv_outputs.json` when that branch builds. `music-player-893` reads a local `dliv_outputs.json`. Mileage reads `met_outputs.json`.
+`web-app-893` turns Amplify branch environment variables into `frontend/dliv_outputs.json` when that branch builds. `music-player-893` reads a local `dliv_outputs.json`. Mileage reads `met_outputs.json`.
 
 ### Branches
 
-Each repo has its own `dev` and `main`. On `dliv-web`, Amplify serves `dev` at https://dev.dliv.com and `main` at https://dliv.com. Which API a page calls is the environment variable on that Amplify branch. A merge inside `dropbox-893` or `pdf-search-893` leaves the site and those variables as they are.
+Each repo has its own `dev` and `main`. Which API a page calls is the environment variable on that Amplify branch. A merge inside an add-on leaves the site and those variables as they are.
 
 ### Deploy
 
-Amplify hosts `web-app-893` and `dliv-web` only. Backends deploy with `deploy.sh`. The sites use raw Cognito SRP.
+Amplify hosts the website template. Backends deploy with `deploy.sh`. The sites use raw Cognito SRP.
 
 ## What this deploys
 
@@ -51,7 +50,7 @@ All resource names are prefixed with your `id` — deploy multiple instances on 
 ## How the add-on pattern works
 
 ```
-1. Fork + deploy cognito-s3-stack-893
+1. Fork + deploy aws-cdk-cognito-s3-base
         ↓ writes base_outputs.json
 
 2. Deploy add-ons (dropbox-893, calendar-893, and optionally pdf-search-893). video-convert-893 needs dropbox-893 first
@@ -61,7 +60,7 @@ All resource names are prefixed with your `id` — deploy multiple instances on 
         ↓ each writes its own outputs JSON
 
 3. Point a website or iOS app at those outputs
-        web-app-893 / dliv-web → Amplify env vars
+        web-app-893 → Amplify env vars
         music-player / MilesExpenses → dliv_outputs.json / met_outputs.json
 ```
 
@@ -94,8 +93,8 @@ CDK creates a stack named `CDKToolkit` in that region. That stack holds the buck
 
 ```bash
 # 1. Fork + clone
-git clone https://github.com/ltm893/cognito-s3-stack-893.git
-cd cognito-s3-stack-893
+git clone https://github.com/ltm893/aws-cdk-cognito-s3-base.git
+cd aws-cdk-cognito-s3-base
 
 # 2. Set up config
 cp base/bin/config.example.ts base/bin/config.ts
@@ -121,7 +120,7 @@ The deploy script shows a summary of exactly what will be created before asking 
 ./scripts/new-site.sh
 ```
 
-The id you type is the folder `~/Dev/projects/<id>/` and the `id` in `base/bin/config.ts`. The user pool is `<id>-app-users`. The buckets are `<id>-public` and `<id>-private`. The script clones this repo’s `dev` branch into that folder. The git directory stays `cognito-s3-stack-893`. A deploy needs an AWS administrator account with keys installed (`aws configure`). The script stops that deploy when the keys are missing. Bootstrap that account and region once first. See [Bootstrap CDK](#bootstrap-cdk).
+The id you type is the folder `~/Dev/projects/<id>/` and the `id` in `base/bin/config.ts`. The user pool is `<id>-app-users`. The buckets are `<id>-public` and `<id>-private`. The script clones this repo’s `dev` branch into that folder. The git directory is `aws-cdk-cognito-s3-base`. An existing `cognito-s3-stack-893` checkout in that folder is reused. A deploy needs an AWS administrator account with keys installed (`aws configure`). The script stops that deploy when the keys are missing. Bootstrap that account and region once first. See [Bootstrap CDK](#bootstrap-cdk).
 
 It asks whether to deploy the base stack. `base/scripts/deploy.sh` asks again and lists the resources before it creates them.
 
@@ -148,7 +147,7 @@ Destroy deletes the add-on stacks first and the base stack last, then the retain
 ./scripts/setup-amplify.sh
 ```
 
-Run this from the site's `cognito-s3-stack-893` after Dropbox has written `dropbox_outputs.json`. The script creates an Amplify Hosting app named after the site id and sets the branch environment variables from the outputs files. `USER_POOL_CLIENT_ID` is the Dropbox client. Calendar, PDF search, and video convert URLs are added when those outputs files exist.
+Run this from the site's `aws-cdk-cognito-s3-base` after Dropbox has written `dropbox_outputs.json`. The script creates an Amplify Hosting app named after the site id and sets the branch environment variables from the outputs files. `USER_POOL_CLIENT_ID` is the Dropbox client. Calendar, PDF search, and video convert URLs are added when those outputs files exist.
 
 A GitHub personal access token with `repo` scope connects `https://github.com/ltm893/web-app-893` and starts the `dev` build. Press enter at the token prompt to skip that, and the script prints the Amplify console steps to connect the repository. The build spec stays `amplify.yml`. Do not point the app at `dliv-web`. Add a custom domain in the console only after the Amplify URL loads.
 
@@ -238,7 +237,7 @@ aws cognito-idp admin-set-user-password \
 ## Structure
 
 ```
-cognito-s3-stack-893/
+aws-cdk-cognito-s3-base/
 ├── base/
 │   ├── bin/
 │   │   ├── app.ts              ← CDK entry — stack name = CognitoS3BaseStack-{id}
@@ -259,6 +258,7 @@ cognito-s3-stack-893/
 │   ├── create-user.sh          ← create one Cognito sign-in user
 │   ├── create-user.test.sh     ← prompt checks, no AWS
 │   ├── reset-email.test.sh     ← reset email keeps {####} and has no trailing period
+│   ├── readme-product.test.sh  ← product page: linked repos, hostnames under Showcase
 │   ├── git-hooks/pre-push      ← runs the shell checks before git push
 │   ├── install-git-hooks.sh    ← links that hook into this clone
 │   ├── setup-workflows.sh      ← write missing pull-request test workflows
@@ -289,3 +289,7 @@ npx cdk destroy CognitoS3BaseStack-{id}
 aws s3 rb s3://{id}-public --force
 aws s3 rb s3://{id}-private --force
 ```
+
+## Showcase
+
+[dliv-web](https://github.com/ltm893/dliv-web) is a live site built on this stack. It is a fork of the website template. Amplify serves `dev` at https://dev.dliv.com and `main` at https://dliv.com. `scripts/new-site.sh` does not clone it, and `scripts/setup-amplify.sh` will not connect it.

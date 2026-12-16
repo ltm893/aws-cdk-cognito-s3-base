@@ -1,4 +1,4 @@
-# CONTEXT.md — cognito-s3-stack-893
+# CONTEXT.md — aws-cdk-cognito-s3-base
 # Read this first at the start of every session.
 
 ## What this repo is

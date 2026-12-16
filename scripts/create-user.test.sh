@@ -37,8 +37,8 @@ exit 0
 EOF
 chmod +x "${FAKE_BIN}/aws"
 
-mkdir -p "${TMP}/site/cognito-s3-stack-893/base/bin" "${TMP}/site/dropbox-893"
-cat > "${TMP}/site/cognito-s3-stack-893/base/bin/config.ts" <<'EOF'
+mkdir -p "${TMP}/site/aws-cdk-cognito-s3-base/base/bin" "${TMP}/site/dropbox-893"
+cat > "${TMP}/site/aws-cdk-cognito-s3-base/base/bin/config.ts" <<'EOF'
 export const config = {
   id: "abc-site",
   awsRegion: "us-east-1",
@@ -49,7 +49,7 @@ cat > "${TMP}/site/dropbox-893/dropbox_outputs.json" <<'EOF'
 EOF
 
 run_create() {
-  SITE_CONFIG_FILE="${TMP}/site/cognito-s3-stack-893/base/bin/config.ts" \
+  SITE_CONFIG_FILE="${TMP}/site/aws-cdk-cognito-s3-base/base/bin/config.ts" \
   SITE_PARENT="${TMP}/site" \
   PATH="${FAKE_BIN}:$PATH" \
   "${ROOT}/scripts/create-user.sh"
