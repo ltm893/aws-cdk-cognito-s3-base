@@ -61,7 +61,13 @@ elif [ -f "${SITE_DIR}/pdf-search-893/pdf_search_outputs.json" ]; then
 else
   PDF_OUT="${SITE_DIR}/aws-cdk-pdf-search/pdf_search_outputs.json"
 fi
-VIDEO_OUT="${SITE_DIR}/video-convert-893/video_convert_outputs.json"
+if [ -f "${SITE_DIR}/aws-cdk-video-convert/video_convert_outputs.json" ]; then
+  VIDEO_OUT="${SITE_DIR}/aws-cdk-video-convert/video_convert_outputs.json"
+elif [ -f "${SITE_DIR}/video-convert-893/video_convert_outputs.json" ]; then
+  VIDEO_OUT="${SITE_DIR}/video-convert-893/video_convert_outputs.json"
+else
+  VIDEO_OUT="${SITE_DIR}/aws-cdk-video-convert/video_convert_outputs.json"
+fi
 
 if [ ! -f "$DROPBOX_OUT" ]; then
   echo "  Dropbox outputs are missing: $DROPBOX_OUT"
