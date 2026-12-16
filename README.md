@@ -49,6 +49,30 @@ All resource names are prefixed with your `id` — deploy multiple instances on 
 
 ## How the add-on pattern works
 
+```mermaid
+flowchart TD
+    subgraph Base["Base Stack (aws-cdk-cognito-s3-base)"]
+        Cognito["Amazon Cognito<br/>(User Pool & Client)"]
+        S3["Amazon S3<br/>(Shared Bucket & CORS)"]
+        IAM["IAM Groups & Roles<br/>(admin / user)"]
+        Outputs["base_outputs.json<br/>(Pool IDs, Bucket Name, Region)"]
+
+        Cognito --> Outputs
+        S3 --> Outputs
+        IAM --> Outputs
+    end
+
+    subgraph AddOns["Modular Add-On Stacks"]
+        Web["Web / Amplify Apps<br/>(dliv-web, dvd-web)"]
+        iOS["iOS Apps<br/>(dropbox-ios, pdf-search-ios)"]
+        APIs["Backend APIs<br/>(pdf-search-api)"]
+    end
+
+    Outputs -->|Imports via env/config| Web
+    Outputs -->|Imports via env/config| iOS
+    Outputs -->|Imports via env/config| APIs
+```
+
 ```
 1. Fork + deploy aws-cdk-cognito-s3-base
         ↓ writes base_outputs.json
