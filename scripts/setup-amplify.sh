@@ -54,7 +54,13 @@ elif [ -f "${SITE_DIR}/calendar-893/calendar_outputs.json" ]; then
 else
   CAL_OUT="${SITE_DIR}/aws-cdk-calendar/calendar_outputs.json"
 fi
-PDF_OUT="${SITE_DIR}/pdf-search-893/pdf_search_outputs.json"
+if [ -f "${SITE_DIR}/aws-cdk-pdf-search/pdf_search_outputs.json" ]; then
+  PDF_OUT="${SITE_DIR}/aws-cdk-pdf-search/pdf_search_outputs.json"
+elif [ -f "${SITE_DIR}/pdf-search-893/pdf_search_outputs.json" ]; then
+  PDF_OUT="${SITE_DIR}/pdf-search-893/pdf_search_outputs.json"
+else
+  PDF_OUT="${SITE_DIR}/aws-cdk-pdf-search/pdf_search_outputs.json"
+fi
 VIDEO_OUT="${SITE_DIR}/video-convert-893/video_convert_outputs.json"
 
 if [ ! -f "$DROPBOX_OUT" ]; then

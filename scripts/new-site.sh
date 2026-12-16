@@ -121,7 +121,7 @@ if pool:
 if repo in ("aws-cdk-dropbox", "dropbox-893"):
     text = text.replace(f'privateBucket: "{site_id}-private"', f'privateBucket: "{private_bucket}"', 1)
     text = text.replace(f'publicBucket: "{site_id}-public"', f'publicBucket: "{public_bucket}"', 1)
-elif repo == "pdf-search-893":
+elif repo in ("aws-cdk-pdf-search", "pdf-search-893"):
     import re
     docs_bucket = f"{site_id}-pdf-docs"
     text, count = re.subn(
@@ -201,7 +201,7 @@ offer_deploy() {
       return 1
     fi
   fi
-  if [[ "$dir" == */pdf-search-893/backend ]]; then
+  if [[ "$dir" == */aws-cdk-pdf-search/backend || "$dir" == */pdf-search-893/backend ]]; then
     ensure_pdf_docs_bucket "$dir" || return 1
   fi
   echo "  Running ${dir}/scripts/deploy.sh"
@@ -253,7 +253,7 @@ write_addon() {
     echo "  The table defaults to ${ID}-calendar and createTable defaults to true."
     echo "  After this deploy succeeds, set createTable to false."
   fi
-  if [ "$repo" = "pdf-search-893" ]; then
+  if [ "$repo" = "aws-cdk-pdf-search" ] || [ "$repo" = "pdf-search-893" ]; then
     echo "  Archive boxes go to ${ID}-pdf-docs."
     echo "  Dropbox lists ${ID}-private."
   fi
@@ -307,14 +307,14 @@ while true; do
   echo ""
   echo "  1) aws-cdk-dropbox"
   echo "  2) aws-cdk-calendar"
-  echo "  3) pdf-search-893"
+  echo "  3) aws-cdk-pdf-search"
   echo "  4) video-convert-893  (needs aws-cdk-dropbox)"
   echo "  5) done"
   read -r -p "  Choose an add-on: " CHOICE || exit 1
   case "$CHOICE" in
     1) write_addon "aws-cdk-dropbox" "dropbox-893" ;;
     2) write_addon "aws-cdk-calendar" "calendar-893" ;;
-    3) write_addon "pdf-search-893" ;;
+    3) write_addon "aws-cdk-pdf-search" "pdf-search-893" ;;
     4)
       if [ ! -d "${DEST}/aws-cdk-dropbox/.git" ] && [ ! -d "${DEST}/dropbox-893/.git" ]; then
         echo "  video-convert-893 needs aws-cdk-dropbox."
