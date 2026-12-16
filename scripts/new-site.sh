@@ -132,7 +132,7 @@ elif repo in ("aws-cdk-pdf-search", "pdf-search-893"):
     )
     if count != 1:
         raise SystemExit("pdf-search config is missing docsBucket")
-elif repo == "video-convert-893":
+elif repo in ("aws-cdk-video-convert", "video-convert-893"):
     text = text.replace(f'privateBucket: "{site_id}-private"', f'privateBucket: "{private_bucket}"', 1)
 
 config.write_text(text)
@@ -193,9 +193,9 @@ offer_deploy() {
   if ! aws_keys_ready; then
     return 1
   fi
-  if [[ "$dir" == */video-convert-893/backend ]]; then
+  if [[ "$dir" == */aws-cdk-video-convert/backend || "$dir" == */video-convert-893/backend ]]; then
     if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
-      echo "  Docker is not running. video-convert builds the Fargate image locally."
+      echo "  Docker is not running. aws-cdk-video-convert builds the Fargate image locally."
       echo "  Start Docker Desktop, or run: colima start"
       echo "  Then choose 4 again."
       return 1
@@ -308,7 +308,7 @@ while true; do
   echo "  1) aws-cdk-dropbox"
   echo "  2) aws-cdk-calendar"
   echo "  3) aws-cdk-pdf-search"
-  echo "  4) video-convert-893  (needs aws-cdk-dropbox)"
+  echo "  4) aws-cdk-video-convert  (needs aws-cdk-dropbox)"
   echo "  5) done"
   read -r -p "  Choose an add-on: " CHOICE || exit 1
   case "$CHOICE" in
@@ -317,10 +317,10 @@ while true; do
     3) write_addon "aws-cdk-pdf-search" "pdf-search-893" ;;
     4)
       if [ ! -d "${DEST}/aws-cdk-dropbox/.git" ] && [ ! -d "${DEST}/dropbox-893/.git" ]; then
-        echo "  video-convert-893 needs aws-cdk-dropbox."
+        echo "  aws-cdk-video-convert needs aws-cdk-dropbox."
         echo "  Finished MP4s open from the Dropbox file list. Choose 1 first."
       else
-        write_addon "video-convert-893"
+        write_addon "aws-cdk-video-convert" "video-convert-893"
       fi
       ;;
     5)

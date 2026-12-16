@@ -93,7 +93,7 @@ if [ ! -f "${BASE}/base/scripts/deployed-base" ]; then
 fi
 
 printf 'abc-site\n4\n5\n' | run_site >/dev/null
-if [ -e "${TMP}/abc-site/video-convert-893" ]; then
+if [ -e "${TMP}/abc-site/aws-cdk-video-convert" ]; then
   fail "video convert ran before dropbox"
 fi
 
@@ -131,8 +131,8 @@ if [ -e "${TMP}/abc-site/aws-cdk-dropbox/backend/scripts/deployed-dropbox" ]; th
 fi
 
 printf 'abc-site\n4\nn\n5\n' | run_site >/dev/null
-VIDEO_CONFIG="${TMP}/abc-site/video-convert-893/backend/bin/config.ts"
-if [ ! -d "${TMP}/abc-site/video-convert-893/.git" ]; then
+VIDEO_CONFIG="${TMP}/abc-site/aws-cdk-video-convert/backend/bin/config.ts"
+if [ ! -d "${TMP}/abc-site/aws-cdk-video-convert/.git" ]; then
   fail "video convert did not run after dropbox"
 fi
 grep -q 'us-east-1_TESTPOOL' "$VIDEO_CONFIG" || fail "video convert config did not receive the pool id"
@@ -142,15 +142,15 @@ cat > "${FAKE_BIN}/docker" <<'EOF'
 exit 1
 EOF
 chmod +x "${FAKE_BIN}/docker"
-mkdir -p "${TMP}/abc-site/video-convert-893/backend/scripts"
-cat > "${TMP}/abc-site/video-convert-893/backend/scripts/deploy.sh" <<'EOF'
+mkdir -p "${TMP}/abc-site/aws-cdk-video-convert/backend/scripts"
+cat > "${TMP}/abc-site/aws-cdk-video-convert/backend/scripts/deploy.sh" <<'EOF'
 #!/bin/bash
 echo deployed-video > "$(dirname "$0")/deployed-video"
 exit 0
 EOF
-chmod +x "${TMP}/abc-site/video-convert-893/backend/scripts/deploy.sh"
+chmod +x "${TMP}/abc-site/aws-cdk-video-convert/backend/scripts/deploy.sh"
 printf 'abc-site\n4\nn\ny\n5\n' | run_site >/dev/null
-if [ -e "${TMP}/abc-site/video-convert-893/backend/scripts/deployed-video" ]; then
+if [ -e "${TMP}/abc-site/aws-cdk-video-convert/backend/scripts/deployed-video" ]; then
   fail "video convert deploy ran while Docker was down"
 fi
 
@@ -271,5 +271,36 @@ if [ -d "${CAL}/aws-cdk-calendar" ]; then
   fail "legacy calendar was cloned again under the new name"
 fi
 grep -q 'us-east-1_CAL' "${CAL}/calendar-893/backend/bin/config.ts" || fail "legacy calendar config did not receive the pool id"
+
+VID="${TMP}/kept-video"
+mkdir -p "${VID}/aws-cdk-cognito-s3-base/base/bin" "${VID}/aws-cdk-cognito-s3-base/.git"
+mkdir -p "${VID}/dropbox-893/.git" "${VID}/video-convert-893/backend/bin" "${VID}/video-convert-893/.git"
+cat > "${VID}/aws-cdk-cognito-s3-base/base/bin/config.ts" <<'EOF'
+export const config = {
+  id: "kept-video",
+  awsRegion: "us-east-1",
+  fromEmail: "noreply@yourdomain.com",
+};
+EOF
+cat > "${VID}/aws-cdk-cognito-s3-base/base_outputs.json" <<'EOF'
+{
+  "aws_region": "us-east-1",
+  "auth": { "user_pool_id": "us-east-1_VID" },
+  "storage": { "public_bucket": "kept-video-public", "private_bucket": "kept-video-files" }
+}
+EOF
+cat > "${VID}/video-convert-893/backend/bin/config.example.ts" <<'EOF'
+export const config = {
+  awsRegion: "us-east-1",
+  userPoolId: "us-east-1_XXXXXXXXX",
+  privateBucket: "kept-video-private",
+};
+EOF
+printf 'kept-video\n4\nn\n5\n' | run_site >/dev/null
+if [ -d "${VID}/aws-cdk-video-convert" ]; then
+  fail "legacy video convert was cloned again under the new name"
+fi
+grep -q 'us-east-1_VID' "${VID}/video-convert-893/backend/bin/config.ts" || fail "legacy video convert config did not receive the pool id"
+grep -q 'kept-video-files' "${VID}/video-convert-893/backend/bin/config.ts" || fail "legacy video convert config did not receive the private bucket"
 
 echo "new-site.sh prompt checks passed"
