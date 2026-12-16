@@ -16,14 +16,14 @@ Each repo is separate. They share an AWS account through config files and output
 | [aws-cdk-pdf-search](https://github.com/ltm893/aws-cdk-pdf-search) | CDK add-on | Ancestry OCR search |
 | [aws-cdk-video-convert](https://github.com/ltm893/aws-cdk-video-convert) | CDK add-on | DVD ingest, clip, and combine. Needs the Dropbox add-on. Users open the MP4 from the Dropbox file list |
 | [mileage-expense-tracker](https://github.com/ltm893/mileage-expense-tracker-893) | iOS + CDK | Mileage and expenses. Can share this user pool |
-| [amplify-web-app](https://github.com/ltm893/web-app-893) | Amplify frontend | Generic website template |
+| [amplify-web-app](https://github.com/ltm893/amplify-web-app) | Amplify frontend | Generic website template |
 | [ios-music-player](https://github.com/ltm893/music-player-893) | iOS | Plays files from the Dropbox API |
 
 ### Handoff
 
 Each backend `deploy.sh` writes an outputs JSON with the pool id, client id, and API URL. Websites and iOS apps are pointed at those values.
 
-`web-app-893` turns Amplify branch environment variables into `frontend/dliv_outputs.json` when that branch builds. `music-player-893` reads a local `dliv_outputs.json`. Mileage reads `met_outputs.json`.
+`amplify-web-app` turns Amplify branch environment variables into `frontend/dliv_outputs.json` when that branch builds. `music-player-893` reads a local `dliv_outputs.json`. Mileage reads `met_outputs.json`.
 
 ### Branches
 
@@ -60,7 +60,7 @@ All resource names are prefixed with your `id` — deploy multiple instances on 
         ↓ each writes its own outputs JSON
 
 3. Point a website or iOS app at those outputs
-        web-app-893 → Amplify env vars
+        amplify-web-app → Amplify env vars
         music-player / MilesExpenses → dliv_outputs.json / met_outputs.json
 ```
 
@@ -149,7 +149,7 @@ Destroy deletes the add-on stacks first and the base stack last, then the retain
 
 Run this from the site's `aws-cdk-cognito-s3-base` after Dropbox has written `dropbox_outputs.json`. The script creates an Amplify Hosting app named after the site id and sets the branch environment variables from the outputs files. `USER_POOL_CLIENT_ID` is the Dropbox client. Calendar, PDF search, and video convert URLs are added when those outputs files exist.
 
-A GitHub personal access token with `repo` scope connects `https://github.com/ltm893/web-app-893` and starts the `dev` build. Press enter at the token prompt to skip that, and the script prints the Amplify console steps to connect the repository. The build spec stays `amplify.yml`. Do not point the app at `dliv-web`. Add a custom domain in the console only after the Amplify URL loads.
+A GitHub personal access token with `repo` scope connects `https://github.com/ltm893/amplify-web-app` and starts the `dev` build. Press enter at the token prompt to skip that, and the script prints the Amplify console steps to connect the repository. The build spec stays `amplify.yml`. Do not point the app at `dliv-web`. Add a custom domain in the console only after the Amplify URL loads.
 
 `scripts/setup-amplify.test.sh` answers those prompts against a fake AWS CLI.
 
@@ -173,7 +173,7 @@ The live message stays on Cognito's default wording until `base/scripts/deploy.s
 ./scripts/setup-workflows.sh
 ```
 
-Writes `.github/workflows/test.yml` for the family repos that do not have one: this repo, Dropbox, calendar, mileage, and the music player. `web-app-893`, `aws-cdk-pdf-search`, `dliv-web`, and `aws-cdk-video-convert` already have a workflow, and the script leaves those files in place. It does not commit or push. Commit and push `dev` in each repo that received a file. The check appears on the next pull request. GitHub does not require that check before a merge.
+Writes `.github/workflows/test.yml` for the family repos that do not have one: this repo, Dropbox, calendar, mileage, and the music player. `amplify-web-app`, `aws-cdk-pdf-search`, `dliv-web`, and `aws-cdk-video-convert` already have a workflow, and the script leaves those files in place. It does not commit or push. Commit and push `dev` in each repo that received a file. The check appears on the next pull request. GitHub does not require that check before a merge.
 
 These clones also run their test command before `git push`. Install the hook once with `bash scripts/install-git-hooks.sh`. Repos whose tests are `npm test` use Node 20, because Node 25 does not run `node --test` on a directory. `SKIP_TESTS=1 git push` skips the check. `dliv-web` also runs the tests in Cursor before a pull request is opened or merged. The music player and mileage tracker do not have this local hook. Their tests need an iPhone simulator and still run on GitHub.
 
