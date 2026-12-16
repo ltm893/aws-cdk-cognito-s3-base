@@ -255,5 +255,9 @@ if [ ! -d "${PARENT}/${MILEAGE_DIR}" ] && [ -d "${PARENT}/mileage-expense-tracke
   MILEAGE_DIR="mileage-expense-tracker-893"
 fi
 write_workflow "$MILEAGE_DIR" mileage
-write_workflow "music-player-893" music
+MUSIC_DIR="ios-music-player"
+if [ ! -d "${PARENT}/${MUSIC_DIR}" ] && [ -d "${PARENT}/music-player-893" ]; then
+  MUSIC_DIR="music-player-893"
+fi
+write_workflow "$MUSIC_DIR" music
 echo "  Done. Commit and push dev in each repo that received a workflow."

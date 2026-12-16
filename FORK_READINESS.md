@@ -51,4 +51,4 @@ Use a new `id` that is not `dliv`, `apps-893`, or `met893`. One AWS account is f
 4. From that site's `aws-cdk-cognito-s3-base` run `./scripts/setup-amplify.sh`. It creates the Amplify app with the AWS CLI and sets the branch variables from the outputs files. The client id is the Dropbox client. A GitHub token connects `amplify-web-app` and starts the build. Without a token, the script prints the console steps. Do not connect `dliv-web`.
 5. Open the Amplify URL. Sign in, open a slideshow, open Dropbox, and open Calendar. Add the custom domain in the Amplify console only after that URL works.
 
-Skip `dliv-web`, `music-player-893`, and `mileage-expense-tracker` for this trial.
+Skip `dliv-web`, `ios-music-player`, and `mileage-expense-tracker` for this trial.
