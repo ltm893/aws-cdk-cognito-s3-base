@@ -1,11 +1,11 @@
 #!/bin/bash
-# scripts/new-site.test.sh
-# Answers new-site.sh prompts in a temporary folder. Does not call AWS or GitHub.
+# scripts/build-site.test.sh
+# Answers build-site.sh prompts in a temporary folder. Does not call AWS or GitHub.
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SCRIPT="${ROOT}/scripts/new-site.sh"
+SCRIPT="${ROOT}/scripts/build-site.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -55,6 +55,45 @@ EOF
 chmod +x "${FAKE_BIN}/git"
 cat > "${FAKE_BIN}/aws" <<'EOF'
 #!/bin/bash
+if [ "$1" = "s3api" ] && [ "$2" = "head-bucket" ]; then
+  echo "Not Found" >&2
+  exit 1
+fi
+exit 0
+EOF
+chmod +x "${FAKE_BIN}/aws"
+
+# A taken bucket name asks for another id. A no answer creates no folder.
+cat > "${FAKE_BIN}/aws" <<'EOF'
+#!/bin/bash
+if [ "$1" = "sts" ]; then
+  exit 0
+fi
+if [ "$1" = "s3api" ] && [ "$2" = "head-bucket" ]; then
+  case "$*" in
+    *taken-site-public*|*taken-site-private*) exit 0 ;;
+  esac
+  echo "Not Found" >&2
+  exit 1
+fi
+exit 0
+EOF
+chmod +x "${FAKE_BIN}/aws"
+taken_out=$(printf 'taken-site\nfree-site\n\nn\n' | run_site)
+printf '%s\n' "$taken_out" | grep -q 'Already taken: taken-site-public taken-site-private' || fail "taken bucket names were accepted"
+if [ -e "${TMP}/taken-site" ]; then
+  fail "taken id created ${TMP}/taken-site"
+fi
+if [ -e "${TMP}/free-site" ]; then
+  fail "cancel created ${TMP}/free-site"
+fi
+
+cat > "${FAKE_BIN}/aws" <<'EOF'
+#!/bin/bash
+if [ "$1" = "s3api" ] && [ "$2" = "head-bucket" ]; then
+  echo "Not Found" >&2
+  exit 1
+fi
 exit 0
 EOF
 chmod +x "${FAKE_BIN}/aws"
@@ -303,4 +342,4 @@ fi
 grep -q 'us-east-1_VID' "${VID}/video-convert-893/backend/bin/config.ts" || fail "legacy video convert config did not receive the pool id"
 grep -q 'kept-video-files' "${VID}/video-convert-893/backend/bin/config.ts" || fail "legacy video convert config did not receive the private bucket"
 
-echo "new-site.sh prompt checks passed"
+echo "build-site.sh prompt checks passed"

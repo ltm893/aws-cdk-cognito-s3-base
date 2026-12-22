@@ -50,7 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: bash scripts/new-site.test.sh
+      - run: bash scripts/build-site.test.sh
       - run: bash scripts/site-aws.test.sh
       - run: bash scripts/setup-amplify.test.sh
       - run: bash scripts/create-user.test.sh
