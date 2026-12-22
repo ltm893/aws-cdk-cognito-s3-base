@@ -25,7 +25,7 @@ for repo in aws-cdk-cognito-s3-base aws-cdk-dropbox aws-cdk-calendar mileage-exp
   [ -f "${TMP}/${repo}/.github/workflows/test.yml" ] || fail "${repo} workflow was not written"
 done
 grep -q 'npm test' "${TMP}/aws-cdk-dropbox/.github/workflows/test.yml" || fail "dropbox workflow does not run npm test"
-grep -q 'scripts/new-site.test.sh' "${TMP}/aws-cdk-cognito-s3-base/.github/workflows/test.yml" || fail "cognito workflow does not run its shell tests"
+grep -q 'scripts/build-site.test.sh' "${TMP}/aws-cdk-cognito-s3-base/.github/workflows/test.yml" || fail "cognito workflow does not run its shell tests"
 grep -q 'scripts/reset-email.test.sh' "${TMP}/aws-cdk-cognito-s3-base/.github/workflows/test.yml" || fail "cognito workflow does not check the reset email"
 grep -q 'scripts/readme-product.test.sh' "${TMP}/aws-cdk-cognito-s3-base/.github/workflows/test.yml" || fail "cognito workflow does not check the product readme"
 grep -q 'run_tests.sh' "${TMP}/ios-music-player/.github/workflows/test.yml" || fail "music workflow does not run run_tests.sh"

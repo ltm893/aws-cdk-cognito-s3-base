@@ -1,11 +1,13 @@
 #!/bin/bash
-# scripts/new-site.sh
+# scripts/build-site.sh
 # Ask for a site id, clone aws-cdk-cognito-s3-base into ~/Dev/projects/<id>/,
 # and write its config.ts. Offer to deploy that base stack, then each add-on
 # after its config.ts is written. Does not clone dliv-web.
+# S3 bucket names are unique across AWS, so the id must leave
+# <id>-public and <id>-private unused.
 #
 # Usage:
-#   ./scripts/new-site.sh
+#   ./scripts/build-site.sh
 
 set -euo pipefail
 
@@ -16,7 +18,7 @@ LEGACY_BASE_NAME="cognito-s3-stack-893"
 
 echo ""
 echo "╔══════════════════════════════════════════════╗"
-echo "║            New site — base repo first        ║"
+echo "║               Build your site                ║"
 echo "╚══════════════════════════════════════════════╝"
 echo ""
 echo "  The id is the name of this site."
@@ -24,9 +26,28 @@ echo "  It becomes the folder ~/Dev/projects/<id>/"
 echo "  and the id in ${BASE_NAME}/base/bin/config.ts."
 echo "  The user pool is <id>-app-users."
 echo "  The buckets are <id>-public and <id>-private."
+echo "  S3 bucket names are unique across all AWS accounts."
 echo "  The git directory inside that folder stays ${BASE_NAME}."
 echo "  Deploying needs an AWS administrator account with keys installed (aws configure)."
 echo ""
+
+bucket_taken() {
+  local bucket="$1"
+  local err
+  if err=$(aws s3api head-bucket --bucket "$bucket" 2>&1); then
+    return 0
+  fi
+  case "$err" in
+    *404*|*"Not Found"*|*NoSuchBucket*) return 1 ;;
+    *403*|*Forbidden*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+site_folder_exists() {
+  local id="$1"
+  [ -d "${PARENT}/${id}/${BASE_NAME}/.git" ] || [ -d "${PARENT}/${id}/${LEGACY_BASE_NAME}/.git" ]
+}
 
 while true; do
   read -r -p "  Id: " ID || exit 1
@@ -41,6 +62,24 @@ while true; do
       continue
       ;;
   esac
+  if site_folder_exists "$ID"; then
+    break
+  fi
+  if command -v aws >/dev/null 2>&1 && aws sts get-caller-identity >/dev/null 2>&1; then
+    taken=""
+    for bucket in "${ID}-public" "${ID}-private"; do
+      if bucket_taken "$bucket"; then
+        taken="${taken} ${bucket}"
+      fi
+    done
+    if [ -n "$taken" ]; then
+      echo "  S3 bucket names are unique across AWS. Already taken:${taken}"
+      echo "  Pick another id."
+      continue
+    fi
+  else
+    echo "  ${ID}-public and ${ID}-private must be unused. S3 bucket names are unique across AWS."
+  fi
   break
 done
 
