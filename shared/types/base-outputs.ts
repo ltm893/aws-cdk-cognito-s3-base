@@ -11,6 +11,8 @@ export interface BaseOutputs {
     user_pool_provider:  string;
     identity_pool_id:    string;
     auth_role_arn:       string;
+    admin_group?:        string;
+    user_group?:         string;
   };
   storage: {
     public_bucket:  string;

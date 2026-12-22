@@ -1,6 +1,7 @@
 // base/lib/base-stack.ts
 // Foundation shared by every add-on:
 //   - Cognito User Pool (invite-only) + App Client
+//   - Cognito groups admin and user (membership only; APIs still allow any signed-in user)
 //   - Cognito Identity Pool (temp AWS creds for mobile apps)
 //   - S3 public bucket  (publicly readable, authenticated write)
 //   - S3 private bucket (authenticated users only)
@@ -114,6 +115,19 @@ export class BaseStack extends cdk.Stack {
       preventUserExistenceErrors: true,
     });
 
+    // Groups label the account in the ID token as cognito:groups.
+    // Do not attach IAM roles here — Identity Pool still uses one authenticated role.
+    userPool.addGroup("AdminGroup", {
+      groupName:   "admin",
+      description: "Site operators",
+      precedence:  1,
+    });
+    userPool.addGroup("UserGroup", {
+      groupName:   "user",
+      description: "Signed-in site users",
+      precedence:  10,
+    });
+
     // ── Cognito Identity Pool ─────────────────────────────────────────────────
     const identityPool = new cognito.CfnIdentityPool(this, "IdentityPool", {
       identityPoolName:               `${props.id.replace(/-/g, "_")}_identity_pool`,
@@ -166,6 +180,8 @@ export class BaseStack extends cdk.Stack {
     new cdk.CfnOutput(this, "UserPoolProviderName", { value: userPool.userPoolProviderName });
     new cdk.CfnOutput(this, "IdentityPoolId",       { value: identityPool.ref });
     new cdk.CfnOutput(this, "AuthRoleArn",          { value: authRole.roleArn });
+    new cdk.CfnOutput(this, "AdminGroupName",       { value: "admin" });
+    new cdk.CfnOutput(this, "UserGroupName",        { value: "user" });
     new cdk.CfnOutput(this, "PublicBucketName",     { value: publicBucket.bucketName });
     new cdk.CfnOutput(this, "PrivateBucketName",    { value: privateBucket.bucketName });
   }

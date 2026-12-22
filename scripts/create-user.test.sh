@@ -33,6 +33,13 @@ fi
 if [[ "$*" == *admin-set-user-password* ]]; then
   exit 0
 fi
+if [[ "$*" == *admin-list-groups-for-user* ]]; then
+  printf '%s\n' "${GROUPS_FOR_USER:-}"
+  exit 0
+fi
+if [[ "$*" == *admin-add-user-to-group* ]]; then
+  exit 0
+fi
 exit 0
 EOF
 chmod +x "${FAKE_BIN}/aws"
@@ -70,6 +77,8 @@ fi
 output="$(printf 'person@example.com\nshort\nPermPass1!\ny\n' | run_create)"
 grep -q 'admin-create-user' "$AWS_LOG" || fail "user was not created"
 grep -q 'admin-set-user-password' "$AWS_LOG" || fail "password was not set"
+grep -q 'admin-add-user-to-group' "$AWS_LOG" || fail "user was not added to the user group"
+grep -q -- '--group-name user' "$AWS_LOG" || fail "default group was not user"
 grep -q 'us-east-1_POOL' "$AWS_LOG" || fail "pool id was not used"
 grep -q -- '--permanent' "$AWS_LOG" || fail "password was not permanent"
 printf '%s\n' "$output" | grep -q 'does not meet the pool policy' || fail "weak password was accepted"
@@ -80,6 +89,14 @@ fi
 : > "$AWS_LOG"
 CREATE_EXISTS=1 output="$(printf 'person@example.com\nPermPass1!\ny\n' | CREATE_EXISTS=1 run_create)"
 grep -q 'admin-set-user-password' "$AWS_LOG" || fail "existing user did not get a password"
+grep -q 'admin-add-user-to-group' "$AWS_LOG" || fail "existing user was not added to the user group"
 printf '%s\n' "$output" | grep -q 'already exists' || fail "existing user was not reported"
+
+: > "$AWS_LOG"
+GROUPS_FOR_USER=admin output="$(printf 'person@example.com\nPermPass1!\ny\n' | GROUPS_FOR_USER=admin CREATE_EXISTS=1 run_create)"
+if grep -q 'admin-add-user-to-group' "$AWS_LOG"; then
+  fail "existing admin was moved into the user group"
+fi
+printf '%s\n' "$output" | grep -q 'already in admin' || fail "existing admin was not left in place"
 
 echo "create-user checks passed"

@@ -2,6 +2,7 @@
 # scripts/create-user.sh
 # Create one sign-in user in this site's Cognito user pool.
 # The pool id comes from dropbox_outputs.json. Self sign-up is off.
+# New users go into the user group. An existing admin stays admin.
 
 set -euo pipefail
 
@@ -125,6 +126,25 @@ aws cognito-idp admin-set-user-password \
   --password "$USER_PASSWORD" \
   --permanent \
   --region "$AWS_REGION"
+
+echo "  CLI: aws cognito-idp admin-list-groups-for-user --user-pool-id ${POOL_ID} --username ${USER_EMAIL} --region ${AWS_REGION}"
+CURRENT_GROUPS="$(aws cognito-idp admin-list-groups-for-user \
+  --user-pool-id "$POOL_ID" \
+  --username "$USER_EMAIL" \
+  --region "$AWS_REGION" \
+  --query 'Groups[].GroupName' \
+  --output text)"
+if printf '%s' "$CURRENT_GROUPS" | grep -qw 'admin'; then
+  echo "  ${USER_EMAIL} is already in admin. Left that role in place."
+else
+  echo "  CLI: aws cognito-idp admin-add-user-to-group --user-pool-id ${POOL_ID} --username ${USER_EMAIL} --group-name user --region ${AWS_REGION}"
+  aws cognito-idp admin-add-user-to-group \
+    --user-pool-id "$POOL_ID" \
+    --username "$USER_EMAIL" \
+    --group-name user \
+    --region "$AWS_REGION"
+  echo "  Added ${USER_EMAIL} to the user group."
+fi
 echo ""
 echo "  ${USER_EMAIL} can sign in. The password is permanent, so the site will not ask for a new one."
 echo ""
