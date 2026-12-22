@@ -38,6 +38,7 @@ Amplify hosts the website template. Backends deploy with `deploy.sh`. The sites 
 ```
 CognitoS3BaseStack-{id}
 ├── Cognito User Pool        — invite-only auth, email sign-in
+├── Cognito groups           — admin and user
 ├── Cognito App Client       — for mobile apps
 ├── Cognito Identity Pool    — temporary AWS credentials
 ├── S3 {id}-public           — publicly readable bucket
@@ -52,9 +53,9 @@ All resource names are prefixed with your `id` — deploy multiple instances on 
 ```mermaid
 flowchart TD
     subgraph Base["Base Stack (aws-cdk-cognito-s3-base)"]
-        Cognito["Amazon Cognito<br/>(User Pool & Client)"]
+        Cognito["Amazon Cognito<br/>(User Pool, Client, admin / user groups)"]
         S3["Amazon S3<br/>(Shared Bucket & CORS)"]
-        IAM["IAM Groups & Roles<br/>(admin / user)"]
+        IAM["IAM authenticated role<br/>(Identity Pool)"]
         Outputs["base_outputs.json<br/>(Pool IDs, Bucket Name, Region)"]
 
         Cognito --> Outputs
@@ -183,7 +184,16 @@ The pool does not allow self sign-up. Create the one sign-in user with:
 ./scripts/create-user.sh
 ```
 
-It reads the pool id from `dropbox_outputs.json`. The password needs 8 or more characters, with upper, lower, a number, and a symbol. If that email already exists, the script sets the permanent password on it.
+It reads the pool id from `dropbox_outputs.json`. The password needs 8 or more characters, with upper, lower, a number, and a symbol. If that email already exists, the script sets the permanent password on it. The script then puts the account in the Cognito `user` group, unless that account is already `admin`.
+
+After the base stack is deployed, put existing accounts that have no group into `user`, then make at least one operator an admin:
+
+```bash
+./scripts/assign-role.sh --backfill
+./scripts/assign-role.sh
+```
+
+`assign-role.sh` reads the pool id from `dropbox_outputs.json`, or from `base_outputs.json` when Dropbox is not deployed yet. A person is in `admin` or `user`, not both. These groups are labels on the Cognito account. APIs still allow any signed-in user.
 
 ## Password reset email
 
@@ -227,7 +237,9 @@ Written to the repo root by `deploy.sh`. Gitignored — never committed. Dropbox
     "user_pool_client_id": "...",
     "user_pool_provider":  "...",
     "identity_pool_id":    "us-east-1:...",
-    "auth_role_arn":       "arn:aws:iam::..."
+    "auth_role_arn":       "arn:aws:iam::...",
+    "admin_group":         "admin",
+    "user_group":          "user"
   },
   "storage": {
     "public_bucket":  "{id}-public",
@@ -238,7 +250,7 @@ Written to the repo root by `deploy.sh`. Gitignored — never committed. Dropbox
 
 ## Creating users
 
-This stack uses invite-only auth — users must be created manually:
+This stack uses invite-only auth — users must be created manually. Prefer `./scripts/create-user.sh`, which also adds the account to the `user` group.
 
 ```bash
 # Create user
@@ -256,7 +268,16 @@ aws cognito-idp admin-set-user-password \
   --password 'PermPass1!' \
   --permanent \
   --region us-east-1
+
+# Default role
+aws cognito-idp admin-add-user-to-group \
+  --user-pool-id <user_pool_id> \
+  --username user@example.com \
+  --group-name user \
+  --region us-east-1
 ```
+
+Promote or demote with `./scripts/assign-role.sh`. Confirm with `aws cognito-idp admin-list-groups-for-user`.
 
 ## Structure
 
@@ -281,6 +302,8 @@ aws-cdk-cognito-s3-base/
 │   ├── setup-amplify.test.sh   ← prompt checks, no AWS
 │   ├── create-user.sh          ← create one Cognito sign-in user
 │   ├── create-user.test.sh     ← prompt checks, no AWS
+│   ├── assign-role.sh          ← set admin or user, or backfill ungrouped users
+│   ├── assign-role.test.sh     ← prompt checks, no AWS
 │   ├── reset-email.test.sh     ← reset email keeps {####} and has no trailing period
 │   ├── readme-product.test.sh  ← product page: linked repos, hostnames under Showcase
 │   ├── git-hooks/pre-push      ← runs the shell checks before git push

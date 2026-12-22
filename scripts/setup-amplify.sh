@@ -292,5 +292,11 @@ aws cognito-idp admin-set-user-password \
   --password "$USER_PASSWORD" \
   --permanent \
   --region "$AWS_REGION"
+echo "  CLI: aws cognito-idp admin-add-user-to-group --user-pool-id ${POOL_ID} --username ${USER_EMAIL} --group-name user --region ${AWS_REGION}"
+aws cognito-idp admin-add-user-to-group \
+  --user-pool-id "$POOL_ID" \
+  --username "$USER_EMAIL" \
+  --group-name user \
+  --region "$AWS_REGION"
 echo "  User ${USER_EMAIL} can sign in at ${SITE_URL}"
 echo ""
