@@ -1,4 +1,4 @@
-# CONTEXT.md — cognito-s3-stack-893
+# CONTEXT.md — aws-cdk-cognito-s3-base
 # Read this first at the start of every session.
 
 ## What this repo is
@@ -10,16 +10,19 @@ The map lives in [README.md](README.md#repo-family).
 
 ## Architecture decisions
 - Add-on repos are **standalone** — not nested inside this repo
-- Dropbox, calendar, PDF search, and video convert take `id` from `base/bin/config.ts` when they omit it. `scripts/new-site.sh` copies the pool id and bucket names from `base_outputs.json` into the add-on `config.ts` and asks before each deploy. The mileage tracker reads `base_outputs.json` through `BASE_OUTPUTS_PATH`.
+- Dropbox, calendar, PDF search, and video convert take `id` from `base/bin/config.ts` when they omit it. `scripts/build-site.sh` copies the pool id and bucket names from `base_outputs.json` into the add-on `config.ts` and asks before each deploy. The mileage tracker reads `base_outputs.json` through `BASE_OUTPUTS_PATH`.
 - No shared npm packages — `base-outputs.ts` type is copied into each add-on
 - No Amplify SDK — iOS apps use raw URLSession + Cognito SRP
 - Stack name = `CognitoS3BaseStack-{id}` — prevents same-account collisions
+- Cognito groups `admin` (precedence 1) and `user` (precedence 10). Membership is exclusive. APIs still allow any signed-in user. Identity Pool still uses one authenticated IAM role.
 
 ## This repo's current state
 - `base/bin/app.ts` — stack name derived from `config.id`
 - `base/bin/config.example.ts` — template for forkers (config.ts is gitignored)
 - `base/scripts/deploy.sh` — reads config via grep, shows resource summary before confirm
-- `scripts/new-site.sh` — prompts for an id, clones that base repo, asks before the base deploy, then one add-on at a time
+- `scripts/build-site.sh` — prompts for an id, clones that base repo, asks before the base deploy, then one add-on at a time
+- `scripts/create-user.sh` — creates a sign-in user and adds them to `user` unless they are already `admin`
+- `scripts/assign-role.sh` — sets `admin` or `user`; `--backfill` puts ungrouped users into `user`
 - `shared/types/base-outputs.ts` — TypeScript type for base_outputs.json
 - `base_outputs.json` — gitignored, written by deploy.sh
 - `apps/` — deleted (add-ons migrated to standalone repos)
@@ -72,7 +75,15 @@ aws cognito-idp admin-set-user-password \
   --password 'PermPass1!' \
   --permanent \
   --region us-east-1
+
+aws cognito-idp admin-add-user-to-group \
+  --user-pool-id <user_pool_id> \
+  --username user@example.com \
+  --group-name user \
+  --region us-east-1
 ```
+
+Prefer `./scripts/create-user.sh`. After deploy, run `./scripts/assign-role.sh --backfill`, then `./scripts/assign-role.sh` to make one admin.
 
 ### Destroy a stack + retained resources
 ```bash

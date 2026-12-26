@@ -25,8 +25,10 @@ if [ "$saw_line" -eq 1 ] && [ "$saw_update" -eq 0 ]; then
 fi
 
 echo "Running tests before push..."
-bash scripts/new-site.test.sh
+bash scripts/build-site.test.sh
 bash scripts/site-aws.test.sh
 bash scripts/setup-amplify.test.sh
 bash scripts/create-user.test.sh
+bash scripts/assign-role.test.sh
 bash scripts/reset-email.test.sh
+bash scripts/readme-product.test.sh

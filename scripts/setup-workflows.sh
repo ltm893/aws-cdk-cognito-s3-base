@@ -1,7 +1,7 @@
 #!/bin/bash
 # scripts/setup-workflows.sh
 # Write .github/workflows/test.yml for family repos that do not have one.
-# Leaves web-app-893, pdf-search-893, dliv-web, and video-convert-893 alone.
+# Leaves amplify-web-app, aws-cdk-pdf-search, dliv-web, and aws-cdk-video-convert alone.
 # Does not commit or push.
 #
 # Usage:
@@ -50,11 +50,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: bash scripts/new-site.test.sh
+      - run: bash scripts/build-site.test.sh
       - run: bash scripts/site-aws.test.sh
       - run: bash scripts/setup-amplify.test.sh
       - run: bash scripts/create-user.test.sh
+      - run: bash scripts/assign-role.test.sh
       - run: bash scripts/reset-email.test.sh
+      - run: bash scripts/readme-product.test.sh
 EOF
 }
 
@@ -234,9 +236,29 @@ write_workflow() {
 }
 
 echo "  Parent: ${PARENT}"
-write_workflow "cognito-s3-stack-893" cognito
-write_workflow "dropbox-893" backend
-write_workflow "calendar-893" backend
-write_workflow "mileage-expense-tracker-893" mileage
-write_workflow "music-player-893" music
+BASE_DIR="aws-cdk-cognito-s3-base"
+if [ ! -d "${PARENT}/${BASE_DIR}" ] && [ -d "${PARENT}/cognito-s3-stack-893" ]; then
+  BASE_DIR="cognito-s3-stack-893"
+fi
+write_workflow "$BASE_DIR" cognito
+DROPBOX_DIR="aws-cdk-dropbox"
+if [ ! -d "${PARENT}/${DROPBOX_DIR}" ] && [ -d "${PARENT}/dropbox-893" ]; then
+  DROPBOX_DIR="dropbox-893"
+fi
+write_workflow "$DROPBOX_DIR" backend
+CALENDAR_DIR="aws-cdk-calendar"
+if [ ! -d "${PARENT}/${CALENDAR_DIR}" ] && [ -d "${PARENT}/calendar-893" ]; then
+  CALENDAR_DIR="calendar-893"
+fi
+write_workflow "$CALENDAR_DIR" backend
+MILEAGE_DIR="mileage-expense-tracker"
+if [ ! -d "${PARENT}/${MILEAGE_DIR}" ] && [ -d "${PARENT}/mileage-expense-tracker-893" ]; then
+  MILEAGE_DIR="mileage-expense-tracker-893"
+fi
+write_workflow "$MILEAGE_DIR" mileage
+MUSIC_DIR="ios-music-player"
+if [ ! -d "${PARENT}/${MUSIC_DIR}" ] && [ -d "${PARENT}/music-player-893" ]; then
+  MUSIC_DIR="music-player-893"
+fi
+write_workflow "$MUSIC_DIR" music
 echo "  Done. Commit and push dev in each repo that received a workflow."

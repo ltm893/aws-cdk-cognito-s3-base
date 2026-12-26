@@ -54,36 +54,36 @@ exit 0
 EOF
 chmod +x "${FAKE_BIN}/aws"
 
-mkdir -p "${TMP}/site/cognito-s3-stack-893/base/bin" \
-  "${TMP}/site/dropbox-893" "${TMP}/site/calendar-893" \
-  "${TMP}/site/pdf-search-893" "${TMP}/site/video-convert-893"
-cat > "${TMP}/site/cognito-s3-stack-893/base/bin/config.ts" <<'EOF'
+mkdir -p "${TMP}/site/aws-cdk-cognito-s3-base/base/bin" \
+  "${TMP}/site/aws-cdk-dropbox" "${TMP}/site/aws-cdk-calendar" \
+  "${TMP}/site/aws-cdk-pdf-search" "${TMP}/site/aws-cdk-video-convert"
+cat > "${TMP}/site/aws-cdk-cognito-s3-base/base/bin/config.ts" <<'EOF'
 export const config = {
   id: "abc-site",
   awsRegion: "us-east-1",
   userPoolName: "abc-site-app-users",
 };
 EOF
-cat > "${TMP}/site/dropbox-893/dropbox_outputs.json" <<'EOF'
+cat > "${TMP}/site/aws-cdk-dropbox/dropbox_outputs.json" <<'EOF'
 {
   "aws_region": "us-east-1",
   "auth": { "user_pool_id": "us-east-1_POOL", "user_pool_client_id": "dropbox-client-id" },
   "api": { "base_url": "https://dropbox.example.com/prod/" }
 }
 EOF
-cat > "${TMP}/site/calendar-893/calendar_outputs.json" <<'EOF'
+cat > "${TMP}/site/aws-cdk-calendar/calendar_outputs.json" <<'EOF'
 { "api": { "base_url": "https://calendar.example.com/prod/" } }
 EOF
-cat > "${TMP}/site/pdf-search-893/pdf_search_outputs.json" <<'EOF'
+cat > "${TMP}/site/aws-cdk-pdf-search/pdf_search_outputs.json" <<'EOF'
 { "api": { "base_url": "https://pdf.example.com/prod/" } }
 EOF
-cat > "${TMP}/site/video-convert-893/video_convert_outputs.json" <<'EOF'
+cat > "${TMP}/site/aws-cdk-video-convert/video_convert_outputs.json" <<'EOF'
 { "api": { "base_url": "https://video.example.com/prod/" } }
 EOF
-echo '{"auth":{"user_pool_client_id":"base-client-id"}}' > "${TMP}/site/cognito-s3-stack-893/base_outputs.json"
+echo '{"auth":{"user_pool_client_id":"base-client-id"}}' > "${TMP}/site/aws-cdk-cognito-s3-base/base_outputs.json"
 
 run_setup() {
-  SITE_CONFIG_FILE="${TMP}/site/cognito-s3-stack-893/base/bin/config.ts" \
+  SITE_CONFIG_FILE="${TMP}/site/aws-cdk-cognito-s3-base/base/bin/config.ts" \
   SITE_PARENT="${TMP}/site" \
   PATH="${FAKE_BIN}:$PATH" \
   "${ROOT}/scripts/setup-amplify.sh"
@@ -101,14 +101,14 @@ if [ -s "$AWS_LOG" ]; then
 fi
 
 : > "$AWS_LOG"
-rm -f "${TMP}/site/dropbox-893/dropbox_outputs.json"
+rm -f "${TMP}/site/aws-cdk-dropbox/dropbox_outputs.json"
 if printf '\n' | run_setup >/dev/null 2>&1; then
   fail "setup ran without Dropbox outputs"
 fi
 if grep -q create-app "$AWS_LOG"; then
   fail "missing Dropbox outputs created an app"
 fi
-cat > "${TMP}/site/dropbox-893/dropbox_outputs.json" <<'EOF'
+cat > "${TMP}/site/aws-cdk-dropbox/dropbox_outputs.json" <<'EOF'
 {
   "aws_region": "us-east-1",
   "auth": { "user_pool_id": "us-east-1_POOL", "user_pool_client_id": "dropbox-client-id" },

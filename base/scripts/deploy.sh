@@ -9,7 +9,7 @@ CONFIG_FILE="${SCRIPT_DIR}/../bin/config.ts"
 
 echo ""
 echo "╔══════════════════════════════════════════╗"
-echo "║   cognito-s3-stack-893 — Base Deploy     ║"
+echo "║   aws-cdk-cognito-s3-base — Base Deploy  ║"
 echo "╚══════════════════════════════════════════╝"
 echo ""
 
@@ -43,7 +43,7 @@ echo "  From email:    $FROM_EMAIL"
 echo ""
 echo "  AWS resources that will be created:"
 echo "    S3:      ${CONFIG_ID}-public, ${CONFIG_ID}-private"
-echo "    Cognito: ${USER_POOL_NAME}"
+echo "    Cognito: ${USER_POOL_NAME} (groups admin, user)"
 echo ""
 read -p "  Proceed with deploy? (y/n): " CONFIRM
 if [[ "$CONFIRM" != "y" && "$CONFIRM" != "Y" ]]; then echo "  Cancelled."; exit 0; fi
@@ -73,8 +73,12 @@ USER_POOL_CLIENT_ID=$(get_output "UserPoolClientId")
 USER_POOL_PROVIDER=$(get_output "UserPoolProviderName")
 IDENTITY_POOL_ID=$(get_output "IdentityPoolId")
 AUTH_ROLE_ARN=$(get_output "AuthRoleArn")
+ADMIN_GROUP=$(get_output "AdminGroupName")
+USER_GROUP=$(get_output "UserGroupName")
 PUBLIC_BUCKET=$(get_output "PublicBucketName")
 PRIVATE_BUCKET=$(get_output "PrivateBucketName")
+if [ -z "$ADMIN_GROUP" ] || [ "$ADMIN_GROUP" = "None" ]; then ADMIN_GROUP="admin"; fi
+if [ -z "$USER_GROUP" ] || [ "$USER_GROUP" = "None" ]; then USER_GROUP="user"; fi
 
 # ── Write base_outputs.json to repo root ─────────────────────────────────────
 echo "  Writing base_outputs.json to repo root..."
@@ -88,7 +92,9 @@ cat > "${REPO_ROOT}/base_outputs.json" << EOF
     "user_pool_client_id": "${USER_POOL_CLIENT_ID}",
     "user_pool_provider":  "${USER_POOL_PROVIDER}",
     "identity_pool_id":    "${IDENTITY_POOL_ID}",
-    "auth_role_arn":       "${AUTH_ROLE_ARN}"
+    "auth_role_arn":       "${AUTH_ROLE_ARN}",
+    "admin_group":         "${ADMIN_GROUP}",
+    "user_group":          "${USER_GROUP}"
   },
   "storage": {
     "public_bucket":  "${PUBLIC_BUCKET}",

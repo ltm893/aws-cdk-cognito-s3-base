@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 CONFIG_FILE="${SITE_CONFIG_FILE:-${REPO_ROOT}/base/bin/config.ts}"
 SITE_DIR="${SITE_PARENT:-$(cd "${REPO_ROOT}/.." && pwd)}"
-DEFAULT_REPO="https://github.com/ltm893/web-app-893"
+DEFAULT_REPO="https://github.com/ltm893/amplify-web-app"
 
 config_field() {
   grep -E "^[[:space:]]+$2:" "$1" | head -1 | sed 's/.*"\([^"]*\)".*/\1/'
@@ -40,14 +40,38 @@ case "$ID" in
     ;;
 esac
 
-DROPBOX_OUT="${SITE_DIR}/dropbox-893/dropbox_outputs.json"
-CAL_OUT="${SITE_DIR}/calendar-893/calendar_outputs.json"
-PDF_OUT="${SITE_DIR}/pdf-search-893/pdf_search_outputs.json"
-VIDEO_OUT="${SITE_DIR}/video-convert-893/video_convert_outputs.json"
+if [ -f "${SITE_DIR}/aws-cdk-dropbox/dropbox_outputs.json" ]; then
+  DROPBOX_OUT="${SITE_DIR}/aws-cdk-dropbox/dropbox_outputs.json"
+elif [ -f "${SITE_DIR}/dropbox-893/dropbox_outputs.json" ]; then
+  DROPBOX_OUT="${SITE_DIR}/dropbox-893/dropbox_outputs.json"
+else
+  DROPBOX_OUT="${SITE_DIR}/aws-cdk-dropbox/dropbox_outputs.json"
+fi
+if [ -f "${SITE_DIR}/aws-cdk-calendar/calendar_outputs.json" ]; then
+  CAL_OUT="${SITE_DIR}/aws-cdk-calendar/calendar_outputs.json"
+elif [ -f "${SITE_DIR}/calendar-893/calendar_outputs.json" ]; then
+  CAL_OUT="${SITE_DIR}/calendar-893/calendar_outputs.json"
+else
+  CAL_OUT="${SITE_DIR}/aws-cdk-calendar/calendar_outputs.json"
+fi
+if [ -f "${SITE_DIR}/aws-cdk-pdf-search/pdf_search_outputs.json" ]; then
+  PDF_OUT="${SITE_DIR}/aws-cdk-pdf-search/pdf_search_outputs.json"
+elif [ -f "${SITE_DIR}/pdf-search-893/pdf_search_outputs.json" ]; then
+  PDF_OUT="${SITE_DIR}/pdf-search-893/pdf_search_outputs.json"
+else
+  PDF_OUT="${SITE_DIR}/aws-cdk-pdf-search/pdf_search_outputs.json"
+fi
+if [ -f "${SITE_DIR}/aws-cdk-video-convert/video_convert_outputs.json" ]; then
+  VIDEO_OUT="${SITE_DIR}/aws-cdk-video-convert/video_convert_outputs.json"
+elif [ -f "${SITE_DIR}/video-convert-893/video_convert_outputs.json" ]; then
+  VIDEO_OUT="${SITE_DIR}/video-convert-893/video_convert_outputs.json"
+else
+  VIDEO_OUT="${SITE_DIR}/aws-cdk-video-convert/video_convert_outputs.json"
+fi
 
 if [ ! -f "$DROPBOX_OUT" ]; then
   echo "  Dropbox outputs are missing: $DROPBOX_OUT"
-  echo "  Deploy dropbox-893 first. The website client id comes from that file."
+  echo "  Deploy aws-cdk-dropbox first. The website client id comes from that file."
   exit 1
 fi
 
@@ -76,7 +100,7 @@ read -r -p "  GitHub repo [${DEFAULT_REPO}]: " GH_REPO || exit 1
 GH_REPO="${GH_REPO:-$DEFAULT_REPO}"
 case "$GH_REPO" in
   *dliv-web*)
-    echo "  Use web-app-893. dliv-web is the live site and is not the template."
+    echo "  Use amplify-web-app. dliv-web is the live site and is not the template."
     exit 1
     ;;
 esac
@@ -267,6 +291,12 @@ aws cognito-idp admin-set-user-password \
   --username "$USER_EMAIL" \
   --password "$USER_PASSWORD" \
   --permanent \
+  --region "$AWS_REGION"
+echo "  CLI: aws cognito-idp admin-add-user-to-group --user-pool-id ${POOL_ID} --username ${USER_EMAIL} --group-name user --region ${AWS_REGION}"
+aws cognito-idp admin-add-user-to-group \
+  --user-pool-id "$POOL_ID" \
+  --username "$USER_EMAIL" \
+  --group-name user \
   --region "$AWS_REGION"
 echo "  User ${USER_EMAIL} can sign in at ${SITE_URL}"
 echo ""

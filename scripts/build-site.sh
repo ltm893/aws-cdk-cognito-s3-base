@@ -1,30 +1,53 @@
 #!/bin/bash
-# scripts/new-site.sh
-# Ask for a site id, clone cognito-s3-stack-893 into ~/Dev/projects/<id>/,
+# scripts/build-site.sh
+# Ask for a site id, clone aws-cdk-cognito-s3-base into ~/Dev/projects/<id>/,
 # and write its config.ts. Offer to deploy that base stack, then each add-on
 # after its config.ts is written. Does not clone dliv-web.
+# S3 bucket names are unique across AWS, so the id must leave
+# <id>-public and <id>-private unused.
 #
 # Usage:
-#   ./scripts/new-site.sh
+#   ./scripts/build-site.sh
 
 set -euo pipefail
 
 PARENT="${NEW_SITE_PARENT:-$HOME/Dev/projects}"
 GITHUB="https://github.com/ltm893"
+BASE_NAME="aws-cdk-cognito-s3-base"
+LEGACY_BASE_NAME="cognito-s3-stack-893"
 
 echo ""
 echo "╔══════════════════════════════════════════════╗"
-echo "║            New site — base repo first        ║"
+echo "║               Build your site                ║"
 echo "╚══════════════════════════════════════════════╝"
 echo ""
 echo "  The id is the name of this site."
 echo "  It becomes the folder ~/Dev/projects/<id>/"
-echo "  and the id in cognito-s3-stack-893/base/bin/config.ts."
+echo "  and the id in ${BASE_NAME}/base/bin/config.ts."
 echo "  The user pool is <id>-app-users."
 echo "  The buckets are <id>-public and <id>-private."
-echo "  The git directory inside that folder stays cognito-s3-stack-893."
+echo "  S3 bucket names are unique across all AWS accounts."
+echo "  The git directory inside that folder stays ${BASE_NAME}."
 echo "  Deploying needs an AWS administrator account with keys installed (aws configure)."
 echo ""
+
+bucket_taken() {
+  local bucket="$1"
+  local err
+  if err=$(aws s3api head-bucket --bucket "$bucket" 2>&1); then
+    return 0
+  fi
+  case "$err" in
+    *404*|*"Not Found"*|*NoSuchBucket*) return 1 ;;
+    *403*|*Forbidden*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+site_folder_exists() {
+  local id="$1"
+  [ -d "${PARENT}/${id}/${BASE_NAME}/.git" ] || [ -d "${PARENT}/${id}/${LEGACY_BASE_NAME}/.git" ]
+}
 
 while true; do
   read -r -p "  Id: " ID || exit 1
@@ -39,11 +62,35 @@ while true; do
       continue
       ;;
   esac
+  if site_folder_exists "$ID"; then
+    break
+  fi
+  if command -v aws >/dev/null 2>&1 && aws sts get-caller-identity >/dev/null 2>&1; then
+    taken=""
+    for bucket in "${ID}-public" "${ID}-private"; do
+      if bucket_taken "$bucket"; then
+        taken="${taken} ${bucket}"
+      fi
+    done
+    if [ -n "$taken" ]; then
+      echo "  S3 bucket names are unique across AWS. Already taken:${taken}"
+      echo "  Pick another id."
+      continue
+    fi
+  else
+    echo "  ${ID}-public and ${ID}-private must be unused. S3 bucket names are unique across AWS."
+  fi
   break
 done
 
 DEST="${PARENT}/${ID}"
-BASE_REPO="${DEST}/cognito-s3-stack-893"
+if [ -d "${DEST}/${BASE_NAME}/.git" ]; then
+  BASE_REPO="${DEST}/${BASE_NAME}"
+elif [ -d "${DEST}/${LEGACY_BASE_NAME}/.git" ]; then
+  BASE_REPO="${DEST}/${LEGACY_BASE_NAME}"
+else
+  BASE_REPO="${DEST}/${BASE_NAME}"
+fi
 BASE_CONFIG="${BASE_REPO}/base/bin/config.ts"
 BASE_OUTPUTS="${BASE_REPO}/base_outputs.json"
 
@@ -110,10 +157,10 @@ if region:
 if pool:
     text = text.replace('userPoolId: "us-east-1_XXXXXXXXX"', f'userPoolId: "{pool}"', 1)
 
-if repo == "dropbox-893":
+if repo in ("aws-cdk-dropbox", "dropbox-893"):
     text = text.replace(f'privateBucket: "{site_id}-private"', f'privateBucket: "{private_bucket}"', 1)
     text = text.replace(f'publicBucket: "{site_id}-public"', f'publicBucket: "{public_bucket}"', 1)
-elif repo == "pdf-search-893":
+elif repo in ("aws-cdk-pdf-search", "pdf-search-893"):
     import re
     docs_bucket = f"{site_id}-pdf-docs"
     text, count = re.subn(
@@ -124,7 +171,7 @@ elif repo == "pdf-search-893":
     )
     if count != 1:
         raise SystemExit("pdf-search config is missing docsBucket")
-elif repo == "video-convert-893":
+elif repo in ("aws-cdk-video-convert", "video-convert-893"):
     text = text.replace(f'privateBucket: "{site_id}-private"', f'privateBucket: "{private_bucket}"', 1)
 
 config.write_text(text)
@@ -185,15 +232,15 @@ offer_deploy() {
   if ! aws_keys_ready; then
     return 1
   fi
-  if [[ "$dir" == */video-convert-893/backend ]]; then
+  if [[ "$dir" == */aws-cdk-video-convert/backend || "$dir" == */video-convert-893/backend ]]; then
     if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
-      echo "  Docker is not running. video-convert builds the Fargate image locally."
+      echo "  Docker is not running. aws-cdk-video-convert builds the Fargate image locally."
       echo "  Start Docker Desktop, or run: colima start"
       echo "  Then choose 4 again."
       return 1
     fi
   fi
-  if [[ "$dir" == */pdf-search-893/backend ]]; then
+  if [[ "$dir" == */aws-cdk-pdf-search/backend || "$dir" == */pdf-search-893/backend ]]; then
     ensure_pdf_docs_bucket "$dir" || return 1
   fi
   echo "  Running ${dir}/scripts/deploy.sh"
@@ -208,6 +255,10 @@ offer_deploy() {
 
 write_addon() {
   local repo="$1"
+  local legacy="${2:-}"
+  if [ -n "$legacy" ] && [ ! -d "${DEST}/${repo}/.git" ] && [ -d "${DEST}/${legacy}/.git" ]; then
+    repo="$legacy"
+  fi
   local config="${DEST}/${repo}/backend/bin/config.ts"
   local example="${DEST}/${repo}/backend/bin/config.example.ts"
   clone_repo "$repo"
@@ -237,11 +288,11 @@ write_addon() {
     return
   fi
   echo "  userPoolId was copied from base_outputs.json."
-  if [ "$repo" = "calendar-893" ]; then
+  if [ "$repo" = "aws-cdk-calendar" ] || [ "$repo" = "calendar-893" ]; then
     echo "  The table defaults to ${ID}-calendar and createTable defaults to true."
     echo "  After this deploy succeeds, set createTable to false."
   fi
-  if [ "$repo" = "pdf-search-893" ]; then
+  if [ "$repo" = "aws-cdk-pdf-search" ] || [ "$repo" = "pdf-search-893" ]; then
     echo "  Archive boxes go to ${ID}-pdf-docs."
     echo "  Dropbox lists ${ID}-private."
   fi
@@ -268,7 +319,7 @@ if [ ! -d "${BASE_REPO}/.git" ]; then
     exit 0
   fi
   mkdir -p "$DEST"
-  clone_repo "cognito-s3-stack-893"
+  clone_repo "$BASE_NAME"
   cp "${BASE_REPO}/base/bin/config.example.ts" "$BASE_CONFIG"
   fill_base_config
   echo ""
@@ -293,28 +344,28 @@ echo ""
 echo "  Add-ons. Each choice clones that repo into ${DEST} and writes its config.ts."
 while true; do
   echo ""
-  echo "  1) dropbox-893"
-  echo "  2) calendar-893"
-  echo "  3) pdf-search-893"
-  echo "  4) video-convert-893  (needs dropbox-893)"
+  echo "  1) aws-cdk-dropbox"
+  echo "  2) aws-cdk-calendar"
+  echo "  3) aws-cdk-pdf-search"
+  echo "  4) aws-cdk-video-convert  (needs aws-cdk-dropbox)"
   echo "  5) done"
   read -r -p "  Choose an add-on: " CHOICE || exit 1
   case "$CHOICE" in
-    1) write_addon "dropbox-893" ;;
-    2) write_addon "calendar-893" ;;
-    3) write_addon "pdf-search-893" ;;
+    1) write_addon "aws-cdk-dropbox" "dropbox-893" ;;
+    2) write_addon "aws-cdk-calendar" "calendar-893" ;;
+    3) write_addon "aws-cdk-pdf-search" "pdf-search-893" ;;
     4)
-      if [ ! -d "${DEST}/dropbox-893/.git" ]; then
-        echo "  video-convert-893 needs dropbox-893."
+      if [ ! -d "${DEST}/aws-cdk-dropbox/.git" ] && [ ! -d "${DEST}/dropbox-893/.git" ]; then
+        echo "  aws-cdk-video-convert needs aws-cdk-dropbox."
         echo "  Finished MP4s open from the Dropbox file list. Choose 1 first."
       else
-        write_addon "video-convert-893"
+        write_addon "aws-cdk-video-convert" "video-convert-893"
       fi
       ;;
     5)
       echo ""
       echo "  Site folder: ${DEST}"
-      echo "  After the backends are deployed, run ./scripts/setup-amplify.sh in ${DEST}/cognito-s3-stack-893."
+      echo "  After the backends are deployed, run ./scripts/setup-amplify.sh in ${BASE_REPO}."
       echo "  Done."
       exit 0
       ;;
