@@ -342,4 +342,122 @@ fi
 grep -q 'us-east-1_VID' "${VID}/video-convert-893/backend/bin/config.ts" || fail "legacy video convert config did not receive the pool id"
 grep -q 'kept-video-files' "${VID}/video-convert-893/backend/bin/config.ts" || fail "legacy video convert config did not receive the private bucket"
 
+# A clone that already has a real id continues here. Add-ons land beside it.
+HERE_PARENT="${TMP}/here-parent"
+HERE="${HERE_PARENT}/aws-cdk-cognito-s3-base"
+mkdir -p "${HERE}/scripts" "${HERE}/base/bin" "${HERE}/.git"
+cp "$SCRIPT" "${HERE}/scripts/build-site.sh"
+chmod +x "${HERE}/scripts/build-site.sh"
+cat > "${HERE}/base/bin/config.ts" <<'EOF'
+export const config = {
+  id: "here-site",
+  awsRegion: "us-east-1",
+  userPoolName: "here-site-app-users",
+  fromEmail: "noreply@yourdomain.com",
+};
+EOF
+cat > "${HERE}/base_outputs.json" <<'EOF'
+{
+  "aws_region": "us-east-1",
+  "auth": { "user_pool_id": "us-east-1_HERE" },
+  "storage": {
+    "public_bucket": "here-site-public",
+    "private_bucket": "here-site-private"
+  }
+}
+EOF
+cat > "${FAKE_BIN}/aws" <<'EOF'
+#!/bin/bash
+if [ "$1" = "sts" ]; then
+  exit 0
+fi
+if [ "$1" = "s3api" ] && [ "$2" = "head-bucket" ]; then
+  case "$*" in
+    *here-site-public*|*here-site-private*|*foreign-site-public*|*foreign-site-private*) exit 0 ;;
+  esac
+  echo "Not Found" >&2
+  exit 1
+fi
+if [ "$1" = "cloudformation" ] && [ "$2" = "describe-stacks" ]; then
+  echo "Stack with id CognitoS3BaseStack-here-site does not exist" >&2
+  exit 1
+fi
+exit 0
+EOF
+chmod +x "${FAKE_BIN}/aws"
+run_here() {
+  NEW_SITE_PARENT="$TMP" PATH="$FAKE_BIN:$PATH" "${HERE}/scripts/build-site.sh"
+}
+here_out=$(printf '\n5\n' | run_here)
+printf '%s\n' "$here_out" | grep -q 'This clone already uses id here-site' || fail "current clone id was not offered"
+printf '%s\n' "$here_out" | grep -q "Base repo already exists: ${HERE}" || fail "current clone was not reused"
+if [ -e "${TMP}/here-site" ]; then
+  fail "current clone created ${TMP}/here-site"
+fi
+
+printf '\n1\nn\n5\n' | run_here >/dev/null
+if [ ! -d "${HERE_PARENT}/aws-cdk-dropbox/.git" ]; then
+  fail "add-on was not cloned beside the current repo"
+fi
+grep -q 'us-east-1_HERE' "${HERE_PARENT}/aws-cdk-dropbox/backend/bin/config.ts" || fail "current-clone dropbox config did not receive the pool id"
+if [ -e "${TMP}/here-site/aws-cdk-dropbox" ]; then
+  fail "add-on was cloned under ~/Dev/projects/here-site"
+fi
+
+# Taken buckets that this clone does not own are refused.
+FOREIGN_PARENT="${TMP}/foreign-parent"
+FOREIGN="${FOREIGN_PARENT}/aws-cdk-cognito-s3-base"
+mkdir -p "${FOREIGN}/scripts" "${FOREIGN}/base/bin" "${FOREIGN}/.git"
+cp "$SCRIPT" "${FOREIGN}/scripts/build-site.sh"
+chmod +x "${FOREIGN}/scripts/build-site.sh"
+cat > "${FOREIGN}/base/bin/config.ts" <<'EOF'
+export const config = {
+  id: "foreign-site",
+  awsRegion: "us-east-1",
+  userPoolName: "foreign-site-app-users",
+  fromEmail: "noreply@yourdomain.com",
+};
+EOF
+if printf '\n5\n' | NEW_SITE_PARENT="$TMP" PATH="$FAKE_BIN:$PATH" "${FOREIGN}/scripts/build-site.sh" >/dev/null; then
+  fail "taken buckets that this clone does not own were accepted"
+fi
+
+# A current clone can keep buckets when its stack already exists.
+STACK_PARENT="${TMP}/stack-parent"
+STACK="${STACK_PARENT}/aws-cdk-cognito-s3-base"
+mkdir -p "${STACK}/scripts" "${STACK}/base/bin" "${STACK}/.git"
+cp "$SCRIPT" "${STACK}/scripts/build-site.sh"
+chmod +x "${STACK}/scripts/build-site.sh"
+cat > "${STACK}/base/bin/config.ts" <<'EOF'
+export const config = {
+  id: "stack-site",
+  awsRegion: "us-east-1",
+  userPoolName: "stack-site-app-users",
+  fromEmail: "noreply@yourdomain.com",
+};
+EOF
+cat > "${FAKE_BIN}/aws" <<'EOF'
+#!/bin/bash
+if [ "$1" = "sts" ]; then
+  exit 0
+fi
+if [ "$1" = "s3api" ] && [ "$2" = "head-bucket" ]; then
+  case "$*" in
+    *stack-site-public*|*stack-site-private*) exit 0 ;;
+  esac
+  echo "Not Found" >&2
+  exit 1
+fi
+if [ "$1" = "cloudformation" ] && [ "$2" = "describe-stacks" ]; then
+  case "$*" in
+    *CognitoS3BaseStack-stack-site*) echo "CREATE_COMPLETE"; exit 0 ;;
+  esac
+  exit 1
+fi
+exit 0
+EOF
+chmod +x "${FAKE_BIN}/aws"
+stack_out=$(printf '\nn\n5\n' | NEW_SITE_PARENT="$TMP" PATH="$FAKE_BIN:$PATH" "${STACK}/scripts/build-site.sh")
+printf '%s\n' "$stack_out" | grep -q "Base repo already exists: ${STACK}" || fail "existing stack did not keep the current clone"
+
 echo "build-site.sh prompt checks passed"

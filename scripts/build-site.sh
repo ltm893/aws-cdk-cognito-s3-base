@@ -3,18 +3,50 @@
 # Ask for a site id, clone aws-cdk-cognito-s3-base into ~/Dev/projects/<id>/,
 # and write its config.ts. Offer to deploy that base stack, then each add-on
 # after its config.ts is written. Does not clone dliv-web.
-# S3 bucket names are unique across AWS, so the id must leave
-# <id>-public and <id>-private unused.
+# If this clone already has a real id in base/bin/config.ts, continue that site
+# here and put add-ons in the sibling folder.
+# S3 bucket names are unique across AWS, so a new id must leave
+# <id>-public and <id>-private unused. Buckets already owned by this site are kept.
 #
 # Usage:
 #   ./scripts/build-site.sh
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 PARENT="${NEW_SITE_PARENT:-$HOME/Dev/projects}"
 GITHUB="https://github.com/ltm893"
 BASE_NAME="aws-cdk-cognito-s3-base"
 LEGACY_BASE_NAME="cognito-s3-stack-893"
+HERE_CONFIG="${REPO_ROOT}/base/bin/config.ts"
+HERE_OUTPUTS="${REPO_ROOT}/base_outputs.json"
+
+config_field() {
+  grep -E "^[[:space:]]+$2:" "$1" | head -1 | sed 's/.*"\([^"]*\)".*/\1/'
+}
+
+id_is_reserved() {
+  case "$1" in
+    dliv|apps-893|met893|your-id-here) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+id_is_valid() {
+  [[ "$1" =~ ^[a-z0-9]([a-z0-9-]{0,53}[a-z0-9])?$ ]]
+}
+
+HERE_ID=""
+HERE_REGION=""
+if [ -f "$HERE_CONFIG" ]; then
+  HERE_ID="$(config_field "$HERE_CONFIG" id)"
+  HERE_REGION="$(config_field "$HERE_CONFIG" awsRegion)"
+fi
+CURRENT_SITE=0
+if [ -n "$HERE_ID" ] && id_is_valid "$HERE_ID" && ! id_is_reserved "$HERE_ID"; then
+  CURRENT_SITE=1
+fi
 
 echo ""
 echo "╔══════════════════════════════════════════════╗"
@@ -22,8 +54,14 @@ echo "║               Build your site                ║"
 echo "╚══════════════════════════════════════════════╝"
 echo ""
 echo "  The id is the name of this site."
-echo "  It becomes the folder ~/Dev/projects/<id>/"
-echo "  and the id in ${BASE_NAME}/base/bin/config.ts."
+if [ "$CURRENT_SITE" = 1 ]; then
+  echo "  This clone already uses id ${HERE_ID}."
+  echo "  Press enter to keep that site, or type another id for a new folder."
+  echo "  Add-ons for ${HERE_ID} go next to this repo."
+else
+  echo "  It becomes the folder ~/Dev/projects/<id>/"
+  echo "  and the id in ${BASE_NAME}/base/bin/config.ts."
+fi
 echo "  The user pool is <id>-app-users."
 echo "  The buckets are <id>-public and <id>-private."
 echo "  S3 bucket names are unique across all AWS accounts."
@@ -49,19 +87,66 @@ site_folder_exists() {
   [ -d "${PARENT}/${id}/${BASE_NAME}/.git" ] || [ -d "${PARENT}/${id}/${LEGACY_BASE_NAME}/.git" ]
 }
 
+outputs_name_site_buckets() {
+  local outputs="$1"
+  local id="$2"
+  [ -f "$outputs" ] || return 1
+  python3 - "$outputs" "$id" <<'PY'
+import json
+import sys
+
+path, site_id = sys.argv[1:]
+data = json.loads(open(path).read())
+storage = data.get("storage") or {}
+public_bucket = str(storage.get("public_bucket") or "").strip()
+private_bucket = str(storage.get("private_bucket") or "").strip()
+ok = public_bucket == f"{site_id}-public" and private_bucket == f"{site_id}-private"
+raise SystemExit(0 if ok else 1)
+PY
+}
+
+stack_exists() {
+  local id="$1"
+  local region="$2"
+  local status
+  [ -n "$region" ] || return 1
+  status="$(aws cloudformation describe-stacks \
+    --stack-name "CognitoS3BaseStack-${id}" --region "$region" \
+    --query "Stacks[0].StackStatus" --output text 2>/dev/null || true)"
+  [ -n "$status" ] && [ "$status" != "None" ]
+}
+
+buckets_owned_by_current_site() {
+  local id="$1"
+  outputs_name_site_buckets "$HERE_OUTPUTS" "$id" && return 0
+  if command -v aws >/dev/null 2>&1 && aws sts get-caller-identity >/dev/null 2>&1; then
+    stack_exists "$id" "$HERE_REGION" && return 0
+  fi
+  return 1
+}
+
 while true; do
-  read -r -p "  Id: " ID || exit 1
-  ID="$(echo "$ID" | tr -d '[:space:]')"
-  if ! [[ "$ID" =~ ^[a-z0-9]([a-z0-9-]{0,53}[a-z0-9])?$ ]]; then
+  if [ "$CURRENT_SITE" = 1 ]; then
+    read -r -p "  Id [${HERE_ID}]: " ID || exit 1
+    ID="$(echo "$ID" | tr -d '[:space:]')"
+    if [ -z "$ID" ]; then
+      ID="$HERE_ID"
+    fi
+  else
+    read -r -p "  Id: " ID || exit 1
+    ID="$(echo "$ID" | tr -d '[:space:]')"
+  fi
+  if ! id_is_valid "$ID"; then
     echo "  Use 1–55 characters: lowercase letters, numbers, and hyphens. Do not start or end with a hyphen."
     continue
   fi
-  case "$ID" in
-    dliv|apps-893|met893|your-id-here)
-      echo "  '$ID' is reserved. Pick another id."
-      continue
-      ;;
-  esac
+  if id_is_reserved "$ID"; then
+    echo "  '$ID' is reserved. Pick another id."
+    continue
+  fi
+  if [ "$CURRENT_SITE" = 1 ] && [ "$ID" = "$HERE_ID" ]; then
+    break
+  fi
   if site_folder_exists "$ID"; then
     break
   fi
@@ -83,13 +168,31 @@ while true; do
   break
 done
 
-DEST="${PARENT}/${ID}"
-if [ -d "${DEST}/${BASE_NAME}/.git" ]; then
-  BASE_REPO="${DEST}/${BASE_NAME}"
-elif [ -d "${DEST}/${LEGACY_BASE_NAME}/.git" ]; then
-  BASE_REPO="${DEST}/${LEGACY_BASE_NAME}"
+if [ "$CURRENT_SITE" = 1 ] && [ "$ID" = "$HERE_ID" ]; then
+  DEST="$(cd "${REPO_ROOT}/.." && pwd)"
+  BASE_REPO="$REPO_ROOT"
+  if command -v aws >/dev/null 2>&1 && aws sts get-caller-identity >/dev/null 2>&1; then
+    taken=""
+    for bucket in "${ID}-public" "${ID}-private"; do
+      if bucket_taken "$bucket"; then
+        taken="${taken} ${bucket}"
+      fi
+    done
+    if [ -n "$taken" ] && ! buckets_owned_by_current_site "$ID"; then
+      echo "  S3 bucket names are unique across AWS. Already taken:${taken}"
+      echo "  Those buckets do not belong to this clone."
+      exit 1
+    fi
+  fi
 else
-  BASE_REPO="${DEST}/${BASE_NAME}"
+  DEST="${PARENT}/${ID}"
+  if [ -d "${DEST}/${BASE_NAME}/.git" ]; then
+    BASE_REPO="${DEST}/${BASE_NAME}"
+  elif [ -d "${DEST}/${LEGACY_BASE_NAME}/.git" ]; then
+    BASE_REPO="${DEST}/${LEGACY_BASE_NAME}"
+  else
+    BASE_REPO="${DEST}/${BASE_NAME}"
+  fi
 fi
 BASE_CONFIG="${BASE_REPO}/base/bin/config.ts"
 BASE_OUTPUTS="${BASE_REPO}/base_outputs.json"
