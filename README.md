@@ -23,7 +23,37 @@ Each repo is separate. They share an AWS account through config files and output
 
 Each backend `deploy.sh` writes an outputs JSON with the pool id, client id, and API URL. Websites and iOS apps are pointed at those values.
 
-`amplify-web-app` turns Amplify branch environment variables into `frontend/dliv_outputs.json` when that branch builds. `ios-music-player` reads a local `dliv_outputs.json`. Mileage reads `met_outputs.json`.
+[amplify-web-app](https://github.com/ltm893/amplify-web-app) turns Amplify branch environment variables into `frontend/dliv_outputs.json` when that branch builds. [ios-music-player](https://github.com/ltm893/ios-music-player) reads a local `dliv_outputs.json`. [mileage-expense-tracker](https://github.com/ltm893/mileage-expense-tracker) reads `met_outputs.json`.
+
+#### How iOS apps connect
+
+Both apps load Cognito ids from a bundled JSON file at runtime. Working examples: [ios-music-player](https://github.com/ltm893/ios-music-player) and [mileage-expense-tracker](https://github.com/ltm893/mileage-expense-tracker).
+
+[ios-music-player](https://github.com/ltm893/ios-music-player) reads `dliv_outputs.json`:
+
+```json
+{
+  "aws_region": "us-east-1",
+  "auth": {
+    "user_pool_id": "us-east-1_XXXXXXXXX",
+    "user_pool_client_id": "xxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+}
+```
+
+[mileage-expense-tracker](https://github.com/ltm893/mileage-expense-tracker) reads `met_outputs.json`:
+
+```json
+{
+  "api": {
+    "aws_region": "us-east-1"
+  },
+  "auth": {
+    "user_pool_id": "us-east-1_XXXXXXXXX",
+    "user_pool_client_id": "xxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+}
+```
 
 ### Branches
 
@@ -64,9 +94,9 @@ flowchart TD
     end
 
     subgraph AddOns["Modular Add-On Stacks"]
-        Web["Web / Amplify Apps<br/>(dliv-web, dvd-web)"]
-        iOS["iOS Apps<br/>(dropbox-ios, pdf-search-ios)"]
-        APIs["Backend APIs<br/>(pdf-search-api)"]
+        Web["Web / Amplify Apps<br/>(amplify-web-app)"]
+        iOS["iOS Apps<br/>(ios-music-player, mileage-expense-tracker)"]
+        APIs["Backend APIs<br/>(aws-cdk-dropbox, aws-cdk-calendar,<br/>aws-cdk-pdf-search, aws-cdk-video-convert,<br/>mileage-expense-tracker)"]
     end
 
     Outputs -->|Imports via env/config| Web
@@ -86,7 +116,7 @@ flowchart TD
 
 3. Point a website or iOS app at those outputs
         amplify-web-app → Amplify env vars
-        ios-music-player / MilesExpenses → dliv_outputs.json / met_outputs.json
+        ios-music-player / mileage-expense-tracker → dliv_outputs.json / met_outputs.json
 ```
 
 ## Prerequisites
