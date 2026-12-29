@@ -25,6 +25,36 @@ Each backend `deploy.sh` writes an outputs JSON with the pool id, client id, and
 
 [amplify-web-app](https://github.com/ltm893/amplify-web-app) turns Amplify branch environment variables into `frontend/dliv_outputs.json` when that branch builds. [ios-music-player](https://github.com/ltm893/ios-music-player) reads a local `dliv_outputs.json`. [mileage-expense-tracker](https://github.com/ltm893/mileage-expense-tracker) reads `met_outputs.json`.
 
+#### How iOS apps connect
+
+Both apps load Cognito ids from a bundled JSON file at runtime. Working examples: [ios-music-player](https://github.com/ltm893/ios-music-player) and [mileage-expense-tracker](https://github.com/ltm893/mileage-expense-tracker).
+
+[ios-music-player](https://github.com/ltm893/ios-music-player) reads `dliv_outputs.json`:
+
+```json
+{
+  "aws_region": "us-east-1",
+  "auth": {
+    "user_pool_id": "us-east-1_XXXXXXXXX",
+    "user_pool_client_id": "xxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+}
+```
+
+[mileage-expense-tracker](https://github.com/ltm893/mileage-expense-tracker) reads `met_outputs.json`:
+
+```json
+{
+  "api": {
+    "aws_region": "us-east-1"
+  },
+  "auth": {
+    "user_pool_id": "us-east-1_XXXXXXXXX",
+    "user_pool_client_id": "xxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+}
+```
+
 ### Branches
 
 Each repo has its own `dev` and `main`. Which API a page calls is the environment variable on that Amplify branch. A merge inside an add-on leaves the site and those variables as they are.
