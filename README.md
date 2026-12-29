@@ -339,4 +339,6 @@ aws s3 rb s3://{id}-private --force
 
 ## Showcase
 
+![Clone, deploy, add Dropbox, host the site, and upload files](docs/base-dropbox.gif)
+
 [dliv-web](https://github.com/ltm893/dliv-web) is a live site built on this stack. It is a fork of the website template. Amplify serves `dev` at https://dev.dliv.com and `main` at https://dliv.com. `scripts/build-site.sh` does not clone it, and `scripts/setup-amplify.sh` will not connect it.
