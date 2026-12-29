@@ -20,7 +20,7 @@ The map lives in [README.md](README.md#repo-family).
 - `base/bin/app.ts` — stack name derived from `config.id`
 - `base/bin/config.example.ts` — template for forkers (config.ts is gitignored)
 - `base/scripts/deploy.sh` — reads config via grep, shows resource summary before confirm
-- `scripts/build-site.sh` — prompts for an id, clones that base repo, asks before the base deploy, then one add-on at a time
+- `scripts/build-site.sh` — prompts for an id, clones that base repo, asks before the base deploy, then one add-on at a time. A clone that already has a real id continues that site and puts add-ons next to it.
 - `scripts/create-user.sh` — creates a sign-in user and adds them to `user` unless they are already `admin`
 - `scripts/assign-role.sh` — sets `admin` or `user`; `--backfill` puts ungrouped users into `user`
 - `shared/types/base-outputs.ts` — TypeScript type for base_outputs.json

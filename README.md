@@ -145,7 +145,7 @@ The deploy script shows a summary of exactly what will be created before asking 
 ./scripts/build-site.sh
 ```
 
-The script asks for an id. That id is the folder `~/Dev/projects/<id>/` and the `id` in `base/bin/config.ts`. The user pool is `<id>-app-users`. The buckets are `<id>-public` and `<id>-private`. Those bucket names must be unused, because S3 bucket names are unique across all AWS accounts. The script clones this repo’s `dev` branch into that folder. The git directory is `aws-cdk-cognito-s3-base`. An existing `cognito-s3-stack-893` checkout in that folder is reused. Dropbox is cloned as `aws-cdk-dropbox`. An existing `dropbox-893` checkout is reused. Calendar is cloned as `aws-cdk-calendar`. An existing `calendar-893` checkout is reused. PDF search is cloned as `aws-cdk-pdf-search`. An existing `pdf-search-893` checkout is reused. Video convert is cloned as `aws-cdk-video-convert`. An existing `video-convert-893` checkout is reused. A deploy needs an AWS administrator account with keys installed (`aws configure`). The script stops that deploy when the keys are missing. Bootstrap that account and region once first. See [Bootstrap CDK](#bootstrap-cdk).
+The script asks for an id. From a template checkout, that id is the folder `~/Dev/projects/<id>/` and the `id` in `base/bin/config.ts`. If this clone already has a real id in `base/bin/config.ts`, press enter to keep that site. Add-ons then go in the folder next to this repo. The user pool is `<id>-app-users`. The buckets are `<id>-public` and `<id>-private`. Those bucket names must be unused for a new site, because S3 bucket names are unique across all AWS accounts. Buckets already owned by this site are kept. The script clones this repo’s `dev` branch into a new site folder. The git directory is `aws-cdk-cognito-s3-base`. An existing `cognito-s3-stack-893` checkout in that folder is reused. Dropbox is cloned as `aws-cdk-dropbox`. An existing `dropbox-893` checkout is reused. Calendar is cloned as `aws-cdk-calendar`. An existing `calendar-893` checkout is reused. PDF search is cloned as `aws-cdk-pdf-search`. An existing `pdf-search-893` checkout is reused. Video convert is cloned as `aws-cdk-video-convert`. An existing `video-convert-893` checkout is reused. A deploy needs an AWS administrator account with keys installed (`aws configure`). The script stops that deploy when the keys are missing. Bootstrap that account and region once first. See [Bootstrap CDK](#bootstrap-cdk).
 
 It asks whether to deploy the base stack. `base/scripts/deploy.sh` asks again and lists the resources before it creates them.
 
@@ -338,5 +338,7 @@ aws s3 rb s3://{id}-private --force
 ```
 
 ## Showcase
+
+![Clone, deploy, add Dropbox, host the site, and upload files](docs/base-dropbox.gif)
 
 [dliv-web](https://github.com/ltm893/dliv-web) is a live site built on this stack. It is a fork of the website template. Amplify serves `dev` at https://dev.dliv.com and `main` at https://dliv.com. `scripts/build-site.sh` does not clone it, and `scripts/setup-amplify.sh` will not connect it.
