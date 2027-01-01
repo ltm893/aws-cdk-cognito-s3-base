@@ -274,6 +274,13 @@ elif repo in ("aws-cdk-pdf-search", "pdf-search-893"):
     )
     if count != 1:
         raise SystemExit("pdf-search config is missing docsBucket")
+    extracts_bucket = f"{site_id}-pdf-extracts"
+    text, extracts_count = re.subn(
+        r'(extractsBucket:\s*")[^"]*(")',
+        rf"\1{extracts_bucket}\2",
+        text,
+        count=1,
+    )
 elif repo in ("aws-cdk-video-convert", "video-convert-893"):
     text = text.replace(f'privateBucket: "{site_id}-private"', f'privateBucket: "{private_bucket}"', 1)
 
@@ -397,6 +404,7 @@ write_addon() {
   fi
   if [ "$repo" = "aws-cdk-pdf-search" ] || [ "$repo" = "pdf-search-893" ]; then
     echo "  Archive boxes go to ${ID}-pdf-docs."
+    echo "  Page extracts go to ${ID}-pdf-extracts."
     echo "  Dropbox lists ${ID}-private."
   fi
   offer_deploy "${repo}" "${DEST}/${repo}/backend" || true

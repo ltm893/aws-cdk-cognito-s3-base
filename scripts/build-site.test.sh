@@ -48,6 +48,7 @@ export const config = {
   privateBucket: "your-id-here-private",
   publicBucket: "your-id-here-public",
   docsBucket: "your-id-here-private",
+  extractsBucket: "your-id-here-pdf-extracts",
 };
 EXAMPLE
 exit 0
@@ -217,6 +218,7 @@ chmod +x "${FAKE_BIN}/aws"
 printf 'abc-site\n3\ny\n5\n' | run_site >/dev/null 2>&1
 PDF_CONFIG="${TMP}/abc-site/aws-cdk-pdf-search/backend/bin/config.ts"
 grep -q 'docsBucket: "abc-site-pdf-docs"' "$PDF_CONFIG" || fail "pdf config did not use the archive bucket"
+grep -q 'extractsBucket: "abc-site-pdf-extracts"' "$PDF_CONFIG" || fail "pdf config did not use the extracts bucket"
 if grep -q 'docsBucket: "abc-site-private"' "$PDF_CONFIG"; then
   fail "pdf config used the Dropbox private bucket"
 fi

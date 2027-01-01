@@ -129,6 +129,7 @@ site_buckets() {
   echo "${ID}-private"
   echo "${ID}-pdf-docs"
   echo "${ID}-ancestry-extracts"
+  echo "${ID}-pdf-extracts"
   echo "${ID}-video-ingest"
   echo "${ID}-met-receipts"
 }
